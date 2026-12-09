@@ -1,0 +1,69 @@
+{
+  "slug": "2026-06-30_estrela-voou",
+  "title": "A Estrela e a Cidade dos Comboios",
+  "titles": {
+    "pt": "A Estrela e a Cidade dos Comboios",
+    "en": "Estrela and the City of Trains",
+    "de": "Estrela und die Stadt der Züge"
+  },
+  "subtitle": {
+    "pt": "Uma história interativa da Estrela",
+    "en": "An interactive story about Estrela",
+    "de": "Eine interaktive Geschichte über Estrela"
+  },
+  "topic": "A Estrela, um dragão corajoso que descobre a cidade dos comboios pela primeira vez",
+  "age_band": "5-7",
+  "style": "fairy-tale",
+  "pages": 10,
+  "languages": ["pt", "en", "de"],
+  "default_lang": "pt",
+  "voice": "Portuguese_AngryMan",
+  "intensity": -1,
+  "speed": 1.0,
+  "created_at": "2026-06-30T20:13:35",
+  "comic_bubbles": {
+    "pt": {
+      "1": "WOW!",
+      "2": "Olá!",
+      "3": "UOOOH!",
+      "4": "Tão grande!",
+      "5": "Olá, Estrela!",
+      "6": "Tão giro!",
+      "7": "ZUUUM!",
+      "8": "Amigos!",
+      "9": "Lindo…",
+      "10": "★ FIM ★"
+    },
+    "en": {
+      "1": "WOW!",
+      "2": "Hello!",
+      "3": "WHOA!",
+      "4": "So big!",
+      "5": "Hi, Estrela!",
+      "6": "So cool!",
+      "7": "ZOOOM!",
+      "8": "Friends!",
+      "9": "Lovely…",
+      "10": "★ THE END ★"
+    },
+    "de": {
+      "1": "WOW!",
+      "2": "Hallo!",
+      "3": "BOAH!",
+      "4": "So groß!",
+      "5": "Hi, Estrela!",
+      "6": "So cool!",
+      "7": "ZUUUM!",
+      "8": "Freunde!",
+      "9": "Schön…",
+      "10": "★ ENDE ★"
+    }
+  },
+  "pt_pt_audit": {
+    "word_count": 367,
+    "flagged_count": 0,
+    "flagged_pct": 0.0,
+    "findings": [],
+    "verdict": "PASS"
+  }
+}

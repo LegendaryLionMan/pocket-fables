@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package & pytest
+        run: |
+          pip install -e .
+          pip install pytest
+      - name: Run unit tests
+        run: pytest tests/ -q -m "not browser"
+      - name: Audit PT-PT narratives
+        run: python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
+      - name: Run security & path hygiene audit
+        run: python tools/security_audit.py

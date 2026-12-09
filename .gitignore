@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+
+# Secrets & local env
+.env
+.env.*
+*.key
+*.pem
+
+# Local caches & raw scratch dumps
+.audio_cache/
+_cache_audio/
+assets/
+dist/
+*.tmp
+*.log
+
+# Generated heavy autonomous HTML builds (reproducible via `pocket-fables build-all` & attached to GitHub Releases)
+stories/*/book.html
+
+# IDE & OS
+.vscode/
+.DS_Store
+Thumbs.db

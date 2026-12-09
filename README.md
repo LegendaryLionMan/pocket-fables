@@ -1,0 +1,134 @@
+<h1 align="center">📚 Pocket Fables</h1>
+
+<p align="center">
+  An interactive, <strong>100% offline-capable children's storybook studio</strong> built for <strong>mobile phones and tablets</strong> — generating illustrated, narrated, multilingual (<code>PT-PT</code> / <code>EN</code> / <code>DE</code>) storybooks powered by <strong>MiniMax <code>mmx</code> (M4 · H3-Image · H3 Video · Speech 2.8 HD)</strong> and packaging each story into a single shareable HTML file that works anywhere with zero extra files.
+</p>
+
+<p align="center">
+  <a href="https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-FFD93D?style=for-the-badge&logoColor=1A0A1A" alt="Release v1.0.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4D96FF?style=for-the-badge" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/MiniMax-M4%20%2B%20H3--Image%20%2B%20H3-FF6B9D?style=for-the-badge" alt="MiniMax M4 + H3">
+  <img src="https://img.shields.io/badge/format-Autonomous%20Offline%20HTML-6BCB77?style=for-the-badge" alt="Autonomous Offline HTML">
+</p>
+
+<p align="center">
+  <a href="#mobile--tablet-experience">Mobile &amp; Tablet Preview</a> ·
+  <a href="#flagship-story-a-estrela-e-a-cidade-dos-comboios">Flagship Story</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#technical-deep-dive">Technical Deep Dive</a> ·
+  <a href="#versioning--releases">Releases</a>
+</p>
+
+---
+
+## Mobile & Tablet Experience
+
+Every storybook adapts smoothly from compact phones (`360–430 px`) to portrait/landscape tablets (`768–1024 px`) and desktop screens, with a floating right-hand quick-jump page rail, a single-row always-visible bottom narration dock, and a 10-step scroll-driven sky gradient from morning dawn (`p1`) to starry midnight (`p10`):
+
+| Mobile Cover & Fire-Breath (`390×844`) | Mobile Page Reading (`390×844`) | Tablet Portrait (`768×1024`) |
+| :---: | :---: | :---: |
+| <img src="qa_screenshots/01_mobile_cover.png" width="220" alt="Mobile Cover"> | <img src="qa_screenshots/02_mobile_page_night.png" width="220" alt="Mobile Starry Night Page"> | <img src="qa_screenshots/03_tablet_portrait.png" width="240" alt="Tablet Portrait"> |
+| Interactive cover with tap-to-roar dragon fire-breath SVG, `Lê-me` / `Eu leio` toggle, and `PT / EN / DE` switcher. | Scroll-driven 10-step sky gradient with twinkling night stars, sentence highlight, and thumb-friendly bottom controls. | Cozy single-column portrait tablet layout with full time readout, scrubbable progress bar, and right page rail. |
+
+| Tablet Landscape Spread (`1024×768`) | Celebratory END Card & Video (`1280×800`) | Story Shelf (`stories/index.html`) |
+| :---: | :---: | :---: |
+| <img src="qa_screenshots/04_tablet_landscape.png" width="260" alt="Tablet Landscape Spread"> | <img src="qa_screenshots/05_desktop_end_card.png" width="260" alt="END Celebration Card"> | <img src="qa_screenshots/06_shelf_mobile.png" width="220" alt="Story Shelf"> |
+| Side-by-side picture-book spread (illustration left, large dyslexia-friendly typography right) on wide tablets & desktop. | Embedded animated video montage + celebratory Estrela medal, draggable golden star sticker, confetti & replay button. | Responsive shelf listing every story in `stories/` with inline covers and age badges. |
+
+---
+
+## Flagship Story: *A Estrela e a Cidade dos Comboios*
+
+- **Location:** [`stories/2026-06-30_estrela-voou/`](stories/2026-06-30_estrela-voou/)
+- **Languages:** European Portuguese (`PT-PT` audited, 0 PT-BR drift flags), English (`EN`), and German (`DE`) — full text + full per-page narration audio in all 3 languages
+- **Embedded Media:** 10 Pixar/Cartoon Network-style illustrations + cover portrait, 30 narration MP3s, 2 gentle background music tracks, and a 17-second animated Estrela video montage
+- **Autonomous Single-File Output:** Run `python -m pocket_fables.cli build-all` (or download the prebuilt HTML from the [v1.0.0 Release](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.0.0)) to get a **single standalone HTML file (~44 MB)** that opens directly in Safari, Chrome, Edge, or Firefox with **zero internet and zero extra files**.
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Python 3.11+
+- [MiniMax `mmx` CLI](https://www.npmjs.com/package/mmx-cli) (`1.0.31+`, authenticated via `mmx auth login`) for generating new stories, images, narration, or videos
+- Optional dev/QA tools: `pytest`, `playwright`, `Pillow`
+
+### Install, Build & Verify
+
+```powershell
+# 1. Clone and install editable package (with dev QA tools)
+git clone https://github.com/LegendaryLionMan/pocket-fables.git
+cd pocket-fables
+pip install -e ".[dev]"
+
+# 2. Check MiniMax mmx 1.0.31+ installation, auth, quota & pinned M4/H3 models
+python -m pocket_fables.cli doctor
+
+# 3. Audit PT-PT vocabulary & text integrity (0 PT-BR drift / 0 CJK leaks)
+python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
+
+# 4. Build autonomous book.html for every story + stories/index.html shelf
+python -m pocket_fables.cli build-all
+
+# 5. Run unit + Playwright E2E tests, QA captures, and security audit
+python -m pytest tests/ -q
+python tools/qa_capture.py
+python tools/security_audit.py
+```
+
+---
+
+## Technical Deep Dive
+
+<details>
+<summary><strong>1. Architecture, Repository Layout &amp; AI Agent Skills</strong></summary>
+
+See [`AGENTS.md`](AGENTS.md), [`docs/TECHNICAL.md`](docs/TECHNICAL.md), and [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) for complete invariants and usage guides.
+
+| Layer | Files | Purpose |
+| :--- | :--- | :--- |
+| **Multimodal Engine** | [`src/pocket_fables/mmx.py`](src/pocket_fables/mmx.py) | Unified `mmx 1.0.31+` wrapper pinned to `MiniMax-M4`, `MiniMax-H3-Image`, `MiniMax-H3`, `speech-2.8-hd`, `asr-1.0`, `MiniMax-VLM`, and `music-3.0` |
+| **Autonomous Builder** | [`src/pocket_fables/builder.py`](src/pocket_fables/builder.py) | Deduplicated base64 single-file HTML storybook & story shelf generator with mobile/tablet UX & Chrome Reading Mode |
+| **PT-PT Narration** | [`src/pocket_fables/narrate.py`](src/pocket_fables/narrate.py) | Direct MiniMax `t2a_v2` HTTPS client preserving `voice_modify.intensity=-1` and European Portuguese accent prefixing |
+| **PT-PT Lockdown** | [`src/pocket_fables/audit.py`](src/pocket_fables/audit.py) | Unicode-safe PT-BR drift & stray CJK character detector |
+| **CLI & Paths** | [`src/pocket_fables/cli.py`](src/pocket_fables/cli.py), [`paths.py`](src/pocket_fables/paths.py) | Portable path resolution + `doctor`, `models`, `audit`, `build`, `build-all`, `narrate` commands |
+| **QA & Security** | [`tools/qa_capture.py`](tools/qa_capture.py), [`tools/security_audit.py`](tools/security_audit.py) | Multi-viewport Playwright visual QA + secret/hardcoded-path scanner |
+
+#### Included Agent Skills (`.github/skills/`)
+
+- [MiniMax `mmx` Multimodality (`M4` / `H3`)](.github/skills/pocket-fables-mmx/SKILL.md)
+- [End-to-End Story Generation Pipeline](.github/skills/pocket-fables-story-pipeline/SKILL.md)
+- [Mobile & Tablet Storybook UI/UX](.github/skills/pocket-fables-mobile-ux/SKILL.md)
+- [Multi-Viewport Browser QA](.github/skills/pocket-fables-qa/SKILL.md)
+- [Maintain Documentation & Releases](.github/skills/maintain-pocket-fables-docs/SKILL.md)
+
+</details>
+
+<details>
+<summary><strong>2. MiniMax <code>mmx 1.0.31+</code> Multimodal Model Matrix</strong></summary>
+
+| Modality | Default Model | Notes |
+| :--- | :--- | :--- |
+| **Story Writing & Translation** | `MiniMax-M4` | High-craft PT-PT European Portuguese narrative + EN/DE localization (`MiniMax-M3.1-Flash` fast option) |
+| **Page Illustrations** | `MiniMax-H3-Image` | `--aspect-ratio 3:2 --area 2K --output-format jpg` + `--image` (1–16 character reference images for consistency) |
+| **Animated Video Clips** | `MiniMax-H3` | 4–15s clips (`--resolution 768P`/`2K`, `--ratio 16:9`, first-frame & reference-image support) |
+| **Voice Narration (TTS)** | `speech-2.8-hd` | Direct `t2a_v2` POST for PT-PT (`Portuguese_AngryMan`, `intensity=-1`, `speed=1.0`, PT accent prefix) |
+| **Read-Along Alignment** | `asr-1.0` | `mmx speech transcribe --response-format verbose_json --timestamp-level word` |
+| **Visual QA** | `MiniMax-VLM` | `mmx vision describe` for character consistency & UI inspection |
+| **Background Music** | `music-3.0` | Open-weights `MiniMax-Music3` via `POCKET_FABLES_MUSIC_API_URL` (blocks legacy `music-2.6` and older) |
+
+</details>
+
+---
+
+## Versioning & Releases
+
+Pocket Fables follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`) via Git tags and [GitHub Releases](https://github.com/LegendaryLionMan/pocket-fables/releases).
+
+- Current release: **[`v1.0.0`](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.0.0)** — see [`CHANGELOG.md`](CHANGELOG.md) for full details.
+- Prebuilt autonomous HTML storybooks (ready to email or open offline on mobile/tablet) are attached directly to GitHub Releases.
+
+## License
+
+Licensed under the [MIT License](LICENSE).

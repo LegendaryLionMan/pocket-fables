@@ -1,0 +1,84 @@
+# AI Agent Quick-Start Guide — Pocket Fables
+
+Pocket Fables is a **local-first, multimodal children's storybook studio** powered by Python (`src/pocket_fables/`) and **MiniMax `mmx` (`1.0.31+`)**. Each generated story compiles into a **single autonomous, offline-capable HTML file** (`book.html`) designed for **mobile phones and tablets** — complete with embedded illustrations, multi-language narration (`PT-PT`, `EN`, `DE`), background music, interactive animations, and video montage with zero external files required.
+
+---
+
+## 1. Non-Negotiable Invariants
+
+1. **100% Autonomous Shareable HTML (`src/pocket_fables/builder.py`)**:
+   - Every generated `book.html` MUST run completely standalone when emailed, AirDropped, or opened offline on a phone or tablet — **zero external fonts (`@import`), zero external JS/CSS CDNs, zero relative media file dependencies**.
+   - Never duplicate base64 media payloads: illustrations live once in the DOM, per-language audio lives once in `window.__STORY__.audio`, and music tracks live once in `window.__STORY__.music`.
+2. **Mobile & Tablet-First UI/UX**:
+   - Floating right-side page rail (`.side-rail`) and fixed single-row bottom player bar (`.bottom-bar`) with `env(safe-area-inset-bottom)` support must stay visible with **0px horizontal overflow** across `360px`–`430px` phones, `768px`–`1024px` tablets (portrait & landscape), and `1280px+` desktop.
+   - All tap targets on controls (`prev`, `next`, `play`, `music`, `mode`, `lang`, `page-play-chip`) must be at least `44×44 px` (except compact numbered side-rail dots).
+   - Scroll-driven 10-step sky gradient (`page-bg-1` morning → `page-bg-10` starry midnight) must use a singleton `.starfield` container (never append duplicate starfields on scroll).
+   - Chrome for Android Reading Mode meta tags (`theme-color`, `color-scheme`, `supported-color-schemes`), `prefers-reduced-motion`, `prefers-contrast: more`, and 1-page-per-sheet `@media print` CSS must remain intact.
+3. **PT-PT (European Portuguese) Vocabulary Lockdown (`src/pocket_fables/audit.py`)**:
+   - All Portuguese stories must pass `python -m pocket_fables.cli audit <narrative.json>` with **0 PT-BR drift flags and 0 stray CJK characters**.
+   - PT-PT narration uses direct HTTPS POST to `https://api.minimax.io/v1/t2a_v2` (`src/pocket_fables/narrate.py`) with `Portuguese_AngryMan`, `voice_modify.intensity = -1`, `speed = 1.0`, and the `"Fala com sotaque de Portugal. "` prefix.
+4. **Windows Path, Process & Secret Safety**:
+   - Never hardcode personal user paths (`C:\Users\<user>\...`); always resolve via `src/pocket_fables/paths.py`.
+   - Never commit API keys, tokens, `.env*`, or user credentials. `mmx` reads auth from `~/.mmx/config.json` outside the repo, and `doctor` masks keys.
+
+---
+
+## 2. MiniMax `mmx` Multimodality (`1.0.31+`)
+
+Always route multimodal calls through `src/pocket_fables/mmx.py` (never invoke raw `mmx` ad-hoc with stale models or flags):
+
+| Modality | Mechanism | Pinned Latest Model | Key Rules |
+| :--- | :--- | :--- | :--- |
+| **Story Text & Translation** | `mmx text chat` | **`MiniMax-M4`** (`MiniMax-M3.1-Flash` fast fallback) | NEVER combine `--quiet` with `--output json` on `text chat`; use `--messages-file` (bare Windows path under `%TEMP%`) for long JSON prompts |
+| **Illustrations** | `mmx image generate` | **`MiniMax-H3-Image`** (`image-01` fallback) | Use `--aspect-ratio 3:2 --area 2K --output-format jpg` and `--image <ref>` (1–16 character consistency refs) |
+| **Animated Video** | `mmx video generate` | **`MiniMax-H3`** (`MiniMax-Hailuo-2.3` legacy) | 4–15s, `--resolution 768P`/`2K`, `--ratio 16:9`, `--image` / `--reference-image`; check quota before batching |
+| **Narration (TTS)** | Direct `t2a_v2` / `mmx speech synthesize` | **`speech-2.8-hd`** (`speech-2.8-turbo` option) | Use `narrate.py` direct API for PT-PT (`voice_modify.intensity=-1` + avoids Windows CLI truncation) |
+| **Word/Sentence Alignment** | `mmx speech transcribe` | **`asr-1.0`** | `--response-format verbose_json --timestamp-level word` |
+| **Visual QA** | `mmx vision describe` | **`MiniMax-VLM`** | Illustration consistency & mobile screenshot review |
+| **Research** | `mmx search query` | MiniMax Web Search | Fact-checking age-appropriate educational themes (`--q`) |
+| **Background Music** | `MiniMax-Music3` HTTP endpoint | **`music-3.0`** | Upstream `mmx-cli` retired `mmx music`; set `POCKET_FABLES_MUSIC_API_URL`. Never allow `music-2.6` or older. |
+
+---
+
+## 3. Repository Layout
+
+```text
+pocket-fables/
+├── src/pocket_fables/       # Core package: mmx.py, builder.py, narrate.py, audit.py, paths.py, cli.py, styles/
+├── stories/                 # Canonical story source folders (narrative*.json, meta.json, images/, audio/, music/, videos/) + index.html
+├── tests/                   # Automated pytest suite (mmx, audit, builder, Playwright E2E)
+├── tools/                   # Multi-viewport Playwright QA capture (qa_capture.py) & secret scanner (security_audit.py)
+├── docs/                    # USER_MANUAL.md, TECHNICAL.md
+├── qa_screenshots/          # Deterministic Playwright captures (mobile, tablet portrait/landscape, desktop)
+├── .github/skills/          # Project-specific AI agent skills
+└── .github/workflows/       # CI workflow (pytest + security_audit)
+```
+
+---
+
+## 4. Mandatory Verification Loop
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m pocket_fables.cli doctor                      # Verify mmx 1.0.31+, auth & pinned M4/H3 models
+python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
+python -m pocket_fables.cli build-all                   # Build autonomous book.html + stories/index.html
+python -m pytest tests/ -q                              # Unit + Playwright E2E checks
+python tools/qa_capture.py                              # Regenerate mobile, tablet & desktop QA screenshots
+python tools/security_audit.py                          # Secret & hardcoded-path scan
+```
+
+### Automatic Documentation & Release Gates
+- **Doc Sync Gate**: Whenever UI/UX, CLI flags, MiniMax models, or pipeline steps change, update `README.md`, `AGENTS.md`, `docs/TECHNICAL.md`, `docs/USER_MANUAL.md`, and the matching `.github/skills/*` in the same cycle.
+- **Version Bump Gate**: Before pushing a release to `origin`, bump the semantic version in `pyproject.toml`, `src/pocket_fables/__init__.py`, `README.md`, and `CHANGELOG.md`, tag `vX.Y.Z`, and publish via `gh release create`.
+
+---
+
+## 5. Included Agent Skills (`.github/skills/`)
+
+Read the matching skill before modifying its subsystem:
+- [`pocket-fables-mmx`](.github/skills/pocket-fables-mmx/SKILL.md)
+- [`pocket-fables-story-pipeline`](.github/skills/pocket-fables-story-pipeline/SKILL.md)
+- [`pocket-fables-mobile-ux`](.github/skills/pocket-fables-mobile-ux/SKILL.md)
+- [`pocket-fables-qa`](.github/skills/pocket-fables-qa/SKILL.md)
+- [`maintain-pocket-fables-docs`](.github/skills/maintain-pocket-fables-docs/SKILL.md)

@@ -1,0 +1,56 @@
+# User Manual — Pocket Fables
+
+## 1. Reading Stories on Mobile & Tablet
+
+Every Pocket Fables story compiles into a single self-contained HTML file (for example, `stories/2026-06-30_estrela-voou/book.html`).
+
+- **Open anywhere**: Transfer the single `.html` file to an iPhone, Android phone, iPad, or Android tablet via AirDrop, email, WhatsApp, Files, or OneDrive and tap to open it in Safari or Chrome — **no internet connection or app install needed**.
+- **Two Reading Modes**:
+  - **Lê-me / Read to me / Lies mir vor**: Tap **▶** on the bottom bar (or **🔊 Ouvir página** on any page) to hear the narrator read aloud with synchronized sentence highlighting and automatic page turns.
+  - **Eu leio / I read / Ich lese**: Read at your own pace without automatic audio highlighting.
+- **Instant Language Switch (`PT` / `EN` / `DE`)**: Switch languages anytime from the cover pills to swap the title, page text, comic bubbles, UI buttons, and voice narration.
+- **Interactive Surprises**:
+  - Tap **Estrela's circular portrait** on the cover to make her breathe animated dragon fire!
+  - Scroll from Page 1 to Page 10 to watch the sky shift from soft morning dawn to afternoon sun, sunset clouds, and starry midnight.
+  - Tap **🎵 Música** in the bottom bar for gentle background music while reading.
+  - At the bottom of the story, watch the embedded **17-second animated Estrela video**, drag the **golden Estrela medal**, and trigger celebratory confetti!
+- **Print / Save as PDF**: Use your browser's Print menu to print cleanly with one story page per sheet.
+
+---
+
+## 2. Managing & Creating Stories
+
+### Check Your Setup
+
+```powershell
+python -m pocket_fables.cli doctor
+```
+
+Verify that `mmx 1.0.31+` is installed, authenticated, and pinned to `MiniMax-M4`, `MiniMax-H3-Image`, `MiniMax-H3`, and `speech-2.8-hd`.
+
+### Audit Portuguese (PT-PT) Text
+
+```powershell
+python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
+```
+
+Returns `"verdict": "PASS"` when 0 Brazilian-Portuguese drift terms and 0 stray CJK characters are present.
+
+### Rebuild All Storybooks & Shelf
+
+```powershell
+python -m pocket_fables.cli build-all
+```
+
+Generates fresh `book.html` files for every story under `stories/` and updates `stories/index.html`.
+
+### Adding a New Story
+
+Create a new folder under `stories/<YYYY-MM-DD_slug>/` with:
+- `meta.json` (titles, subtitles, age band, comic bubbles)
+- `narrative.json` (PT-PT `page_01`..`page_NN`), plus optional `narrative_en.json`, `narrative_de.json`
+- `images/logo.jpg` and `images/p01.jpg`..`pNN.jpg` (generated via `MiniMax-H3-Image`)
+- `audio/pt/p01.mp3`..`pNN.mp3` (plus optional `audio/en/`, `audio/de/`)
+- Optional `music/*.mp3` and `videos/*montage*.mp4` + `videos/*.gif`
+
+Then run `python -m pocket_fables.cli build-all` to package it into an autonomous shareable HTML book!

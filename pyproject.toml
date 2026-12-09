@@ -1,0 +1,49 @@
+# pyproject.toml — pocket-fables
+
+[project]
+name = "pocket-fables"
+version = "1.0.0"
+description = "Interactive, offline-capable multilingual children's storybook generator and mobile/tablet reader powered by MiniMax mmx (M4, H3-Image, H3 Video, Speech 2.8 HD)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Francisco (LegendaryLionMan)" }]
+keywords = ["storybook", "kids", "pt-pt", "mobile", "tablet", "minimax", "mmx", "multimodal"]
+
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "playwright>=1.50",
+    "Pillow>=10.0",
+]
+
+[project.scripts]
+pocket-fables = "pocket_fables.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/LegendaryLionMan/pocket-fables"
+Issues = "https://github.com/LegendaryLionMan/pocket-fables/issues"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v"
+markers = [
+    "browser: Playwright end-to-end multi-viewport browser tests",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pocket_fables = ["styles/*.md"]

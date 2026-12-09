@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-06-30T20:13:35.078239",
+  "audio_files": [
+    {
+      "page": 1,
+      "size_b": 735840,
+      "md5": "68bb831982a0",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    },
+    {
+      "page": 2,
+      "size_b": 673920,
+      "md5": "967bdce93987",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    },
+    {
+      "page": 3,
+      "size_b": 540000,
+      "md5": "87835e356dd0",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    },
+    {
+      "page": 4,
+      "size_b": 676800,
+      "md5": "8ab745d2ec5e",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    },
+    {
+      "page": 5,
+      "size_b": 650880,
+      "md5": "4bcfd6d9c6fa",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    },
+    {
+      "page": 6,
+      "size_b": 613440,
+      "md5": "1a0a8a06ae0b",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    },
+    {
+      "page": 7,
+      "size_b": 727200,
+      "md5": "19afde6e8009",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    },
+    {
+      "page": 8,
+      "size_b": 626400,
+      "md5": "f629e5773f0a",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    },
+    {
+      "page": 9,
+      "size_b": 730080,
+      "md5": "d4c09a942bb9",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    },
+    {
+      "page": 10,
+      "size_b": 725760,
+      "md5": "df166ed7ec0c",
+      "voice": "Portuguese_AngryMan",
+      "speed": 1.0,
+      "intensity": -1
+    }
+  ]
+}
