@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/header-banner.png" alt="Pocket Fables — Offline-First Illustrated & Narrated Kids' Stories" width="100%">
+</p>
+
 <h1 align="center">📚 Pocket Fables</h1>
 
 <p align="center">
