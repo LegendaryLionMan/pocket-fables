@@ -50,6 +50,31 @@ def decide_bump(pr_count: int, requested: str = "auto") -> str | None:
     return "minor" if pr_count >= MINOR_THRESHOLD else "patch"
 
 
+def is_release_pr(pr: dict) -> bool:
+    """The workflow's own ``release: vX.Y.Z`` pull requests never count as released work."""
+    return pr.get("title", "").startswith("release: v")
+
+
+def prs_until_release(commits: list[list[dict]]) -> list[dict]:
+    """Merged PRs of first-parent commits (newest first) up to a release merge, which ends the range."""
+    prs: dict[int, dict] = {}
+    for found in commits:
+        if any(is_release_pr(pr) for pr in found):
+            break
+        for pr in found:
+            prs.setdefault(pr["number"], pr)
+    return sorted(prs.values(), key=lambda p: p["number"])
+
+
+def release_version_of(prs: list[dict]) -> str | None:
+    """Version named by a release pull request among ``prs`` (``release: v1.2.3``)."""
+    for pr in prs:
+        match = re.match(r"release: v(\d+\.\d+\.\d+)$", pr.get("title", ""))
+        if match:
+            return match.group(1)
+    return None
+
+
 def roll_changelog(text: str, version: str, date: str, prs: list[dict]) -> str:
     """Move the ``[Unreleased]`` notes under ``## [vX.Y.Z] - date`` and list the pull requests."""
     head = "## [Unreleased]\n"
@@ -105,26 +130,44 @@ def _run(*cmd: str) -> str:
     return subprocess.run(cmd, cwd=REPO_ROOT, check=True, capture_output=True, text=True).stdout.strip()
 
 
+def _pulls_of(repo: str, ref: str) -> list[dict]:
+    out = _run(
+        "gh", "api", f"repos/{repo}/commits/{ref}/pulls",
+        "--jq", '[.[] | select(.merged_at != null and .base.ref == "main") | {number, title}]',
+    )
+    return json.loads(out or "[]")
+
+
 def merged_prs_since_last_tag(repo: str) -> tuple[str, list[dict]]:
-    """Pull requests whose merge reached ``HEAD`` after the newest ``v*`` tag (needs ``gh``)."""
+    """Pull requests whose merge reached ``HEAD`` after the newest ``v*`` tag (needs ``gh``).
+
+    A merged release pull request ends the range: everything up to it is already released.
+    """
     tag = _run("git", "describe", "--tags", "--abbrev=0", "--match", "v*", "HEAD")
-    shas = _run("git", "rev-list", "--first-parent", f"{tag}..HEAD").split()
-    prs: dict[int, dict] = {}
-    for sha in shas:
-        out = _run(
-            "gh", "api", f"repos/{repo}/commits/{sha}/pulls",
-            "--jq", '[.[] | select(.merged_at != null and .base.ref == "main") | {number, title}]',
-        )
-        for pr in json.loads(out or "[]"):
-            prs.setdefault(pr["number"], pr)
-    return tag, sorted(prs.values(), key=lambda p: p["number"])
+    commits = [_pulls_of(repo, sha) for sha in _run("git", "rev-list", "--first-parent", f"{tag}..HEAD").split()]
+    return tag, prs_until_release(commits)
+
+
+def pending_release(repo: str) -> str | None:
+    """Version of a release merge on ``HEAD`` that has no tag yet (a run interrupted after the merge)."""
+    version = release_version_of(_pulls_of(repo, "HEAD"))
+    if version is None:
+        return None
+    tagged = subprocess.run(
+        ["git", "rev-parse", "-q", "--verify", f"refs/tags/v{version}"],
+        cwd=REPO_ROOT, capture_output=True, text=True,
+    )
+    return None if tagged.returncode == 0 else version
 
 
 def cmd_prepare(args: argparse.Namespace) -> int:
     tag, prs = merged_prs_since_last_tag(args.repo)
     bump = decide_bump(len(prs), args.bump)
     old = current_version(REPO_ROOT)
-    plan = {"last_tag": tag, "prs": prs, "bump": bump, "from": old}
+    pending = pending_release(args.repo)
+    if pending:
+        bump = None  # finish the interrupted release (tag + publish) before starting a new one
+    plan = {"last_tag": tag, "prs": prs, "bump": bump, "from": old, "pending_tag": pending}
     if bump is None:
         plan["version"] = None
         print(json.dumps(plan))

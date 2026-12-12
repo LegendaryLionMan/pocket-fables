@@ -29,6 +29,25 @@ def test_decide_bump(count, requested, expected):
     assert auto_release.decide_bump(count, requested) == expected
 
 
+def test_release_pull_requests_end_the_range_and_do_not_count():
+    commits = [
+        [{"number": 7, "title": "fix: later"}],
+        [{"number": 6, "title": "release: v1.1.2"}],
+        [{"number": 3, "title": "docs: earlier"}, {"number": 4, "title": "feat: earlier"}],
+    ]
+    assert auto_release.prs_until_release(commits) == [{"number": 7, "title": "fix: later"}]
+    assert auto_release.prs_until_release([[{"number": 6, "title": "release: v1.1.2"}]]) == []
+    assert auto_release.prs_until_release([]) == []
+    assert auto_release.is_release_pr({"title": "release: v1.1.2"})
+    assert not auto_release.is_release_pr({"title": "release notes"})
+
+
+def test_release_version_of_names_the_merged_release():
+    assert auto_release.release_version_of([{"number": 6, "title": "release: v1.1.2"}]) == "1.1.2"
+    assert auto_release.release_version_of([{"number": 3, "title": "docs: x"}]) is None
+    assert auto_release.release_version_of([]) is None
+
+
 def test_auto_never_picks_major():
     assert all(auto_release.decide_bump(n) != "major" for n in range(0, 50))
 

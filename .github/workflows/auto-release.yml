@@ -4,10 +4,12 @@ name: Release on merge
 #   fewer than 5 pull requests since the last tag -> patch  (v1.1.1 -> v1.1.2)
 #   5 or more pull requests since the last tag    -> minor  (v1.1.4 -> v1.2.0)
 #   major only by hand: Actions -> "Release on merge" -> Run workflow -> bump: major
-# The job bumps the version files and CHANGELOG, commits "release: vX.Y.Z" to main,
-# tags it, then starts release.yml (GitHub Release + book) and pages.yml (site footer).
-# Pushes made with GITHUB_TOKEN do not trigger workflows, so the release commit cannot
-# start this workflow again.
+# The job bumps the version files and CHANGELOG, opens the pull request "release: vX.Y.Z",
+# merges it once the required checks pass (main is protected), tags the merge and then
+# starts release.yml (GitHub Release + book) and pages.yml (site footer).
+# Pushes made with GITHUB_TOKEN do not trigger workflows, so the release merge cannot
+# start this workflow again; a run that was interrupted after the merge finishes the
+# release (tag + publish) on the next run.
 
 on:
   push:
@@ -23,7 +25,7 @@ on:
 permissions:
   contents: write
   actions: write
-  pull-requests: read
+  pull-requests: write
 
 concurrency:
   group: auto-release
@@ -32,6 +34,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
@@ -51,26 +54,72 @@ jobs:
           plan="$(python tools/auto_release.py prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
           echo "$plan"
           echo "version=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["version"] or "")')" >> "$GITHUB_OUTPUT"
+          echo "pending=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["pending_tag"] or "")')" >> "$GITHUB_OUTPUT"
       - name: Nothing to release
-        if: steps.plan.outputs.version == ''
+        if: steps.plan.outputs.version == '' && steps.plan.outputs.pending == ''
         run: echo "No pull requests merged since the last tag; no release."
       - name: Check version files stay in sync
         if: steps.plan.outputs.version != ''
         run: pytest tests/test_project_hygiene.py tests/test_auto_release.py -q -m "not browser"
-      - name: Commit, tag and push
+      - name: Open the release pull request
+        id: pr
         if: steps.plan.outputs.version != ''
         env:
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.plan.outputs.version }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "release: v$VERSION"
-          git tag -a "v$VERSION" -m "Pocket Fables v$VERSION"
-          # Atomic: main and the tag move together or not at all (main may have moved meanwhile).
-          git push --atomic origin HEAD:main "v$VERSION"
-      - name: Publish the release and redeploy the site
+          branch="release/v$VERSION"
+          number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$branch"
+            git add -A
+            git commit -m "release: v$VERSION"
+            git push origin "$branch"
+            gh pr create --base main --head "$branch" --title "release: v$VERSION" \
+              --body "Automated release of v$VERSION (see CHANGELOG.md). The workflow merges it once the required checks pass and then tags it."
+            number="$(gh pr view "$branch" --json number --jq .number)"
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: Merge the release pull request
         if: steps.plan.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          # main is protected: the release is merged when the required checks pass and the
+          # branch is up to date; it is updated when main moves in the meantime.
+          for attempt in $(seq 1 90); do
+            state="$(gh pr view "$NUMBER" --json state --jq .state)"
+            if [ "$state" = "MERGED" ]; then break; fi
+            if [ "$state" = "CLOSED" ]; then
+              echo "Release pull request #$NUMBER was closed without merging; delete the branch and run the workflow again." >&2
+              exit 1
+            fi
+            if gh pr merge "$NUMBER" --merge --delete-branch > merge.log 2>&1; then break; fi
+            gh pr update-branch "$NUMBER" > /dev/null 2>&1 || true
+            sleep 20
+          done
+          if [ "$(gh pr view "$NUMBER" --json state --jq .state)" != "MERGED" ]; then
+            echo "Release pull request #$NUMBER was not merged within 30 minutes:" >&2
+            tail -5 merge.log >&2
+            exit 1
+          fi
+      - name: Tag the release
+        if: steps.plan.outputs.version != '' || steps.plan.outputs.pending != ''
+        env:
+          VERSION: ${{ steps.plan.outputs.version || steps.plan.outputs.pending }}
+        run: |
+          git fetch origin main --tags
+          if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            echo "Tag v$VERSION already exists."
+          else
+            git tag -a "v$VERSION" -m "Pocket Fables v$VERSION" origin/main
+            git push origin "v$VERSION"
+          fi
+      - name: Publish the release and redeploy the site
+        if: steps.plan.outputs.version != '' || steps.plan.outputs.pending != ''
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.plan.outputs.version }}

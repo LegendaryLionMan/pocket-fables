@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
-- **Release on merge** (`.github/workflows/auto-release.yml`, `tools/auto_release.py`): every PR merged into `main` publishes a release. Fewer than 5 PRs in the release → patch, 5 or more → minor; the major number only by hand with the owner's approval (`bump: major`). The workflow bumps every version field, moves `[Unreleased]` into the dated section with the list of PRs, rebuilds the shelf footer, tags, and starts the GitHub Release and Pages deploy. `release.yml` can now also be started on a tag by hand.
+- **Release on merge** (`.github/workflows/auto-release.yml`, `tools/auto_release.py`): every PR merged into `main` publishes a release. Fewer than 5 PRs in the release → patch, 5 or more → minor; the major number only by hand with the owner's approval (`bump: major`). The workflow bumps every version field, moves `[Unreleased]` into the dated section with the list of PRs, rebuilds the shelf footer, tags, and starts the GitHub Release and Pages deploy. `release.yml` can now also be started on a tag by hand. The release commit goes through a `release/vX.Y.Z` pull request that the workflow merges once the required checks pass, so `main` can stay protected; a run interrupted after the merge is finished (tag and publish) by the next run.
 - `tests/test_auto_release.py`: bump rule, version arithmetic, CHANGELOG roll-over and version-field updates.
 
 ### Changed

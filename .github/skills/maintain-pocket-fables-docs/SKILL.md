@@ -18,7 +18,7 @@ Whenever you modify `src/pocket_fables/*`, story formats, mobile/tablet UI, or M
 ## 2. Semantic Versioning & GitHub Release Gate
 Releases happen on merge: every merged PR publishes a release — fewer than 5 PRs in the release → patch (`v1.1.1` → `v1.1.2`), 5 or more PRs → minor (`v1.1.4` → `v1.2.0`); the major number changes only with the owner's approval.
 1. In each PR, describe the change under `## [Unreleased]` in `CHANGELOG.md`. Do not edit version numbers or push tags.
-2. After the merge, `.github/workflows/auto-release.yml` (`tools/auto_release.py`) bumps `pyproject.toml`, `__init__.py`, `tools/branding.json` and the README badge, dates the CHANGELOG section with the PR list, rebuilds the shelf footer, commits `release: vX.Y.Z`, tags it and starts `release.yml` + `pages.yml`.
+2. After the merge, `.github/workflows/auto-release.yml` (`tools/auto_release.py`) bumps `pyproject.toml`, `__init__.py`, `tools/branding.json` and the README badge, dates the CHANGELOG section with the PR list, rebuilds the shelf footer, opens the pull request `release: vX.Y.Z`, merges it once the required checks pass (`main` is protected), tags it and starts `release.yml` + `pages.yml`.
 3. Check the three runs passed and pull `main` before new work.
 4. A major bump only with the owner's approval: they run **Release on merge** with `bump: major`.
 5. Follow the full checklist in `05. Go-Live/RELEASE.md`.
