@@ -86,6 +86,8 @@ def test_required_governance_and_harness_files_exist():
         ".github/workflows/ci.yml",
         ".github/workflows/pages.yml",
         ".github/workflows/release.yml",
+        ".github/workflows/auto-release.yml",
+        "tools/auto_release.py",
         "src/pocket_fables/pwa/sw.js",
         "src/pocket_fables/pwa/icon-192.png",
         "src/pocket_fables/pwa/icon-512.png",

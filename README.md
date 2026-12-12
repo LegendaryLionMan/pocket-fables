@@ -129,7 +129,7 @@ pocket-fables/
 ├── 02. Implementation/    # README.md (source map), MODULES.md
 ├── 03. Testing/           # TESTING.md (evidence matrix), BUG_REPORT.md
 ├── 04. Documentation/     # TECHNICAL.md, USER_MANUAL.md, STRUCTURE-POLICY.md, HARNESS-RULES.md, SKILLS.md, header-banner.png
-├── 05. Go-Live/           # RELEASE.md — SemVer release checklist
+├── 05. Go-Live/           # RELEASE.md — release-on-merge rule & checklist
 ├── src/pocket_fables/     # Python package (cli, builder, mmx, narrate, audit, paths, styles/)
 ├── stories/               # Story sources + generated index.html shelf
 ├── tests/  tools/  qa_screenshots/
@@ -171,7 +171,7 @@ Pocket Fables follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.
 - Current release: **[`v1.1.1`](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.1.1)** — see [`CHANGELOG.md`](CHANGELOG.md) for full details.
 - Prebuilt autonomous HTML storybooks (ready to email or open offline on mobile/tablet) are attached directly to GitHub Releases.
 - Every push to `main` rebuilds the shelf and storybooks and publishes them to **[GitHub Pages](https://legendarylionman.github.io/pocket-fables/)** as an installable app (`.github/workflows/pages.yml`).
-- Pushing a `vX.Y.Z` tag publishes the GitHub Release automatically, with notes from `CHANGELOG.md` and every story attached (`.github/workflows/release.yml`).
+- **Every merged PR is released automatically** (`.github/workflows/auto-release.yml`): fewer than 5 PRs in a release bump the patch (`v1.1.1` → `v1.1.2`), 5 or more bump the minor (`v1.2.0`); the major number changes only with the owner's approval. The release gets notes from `CHANGELOG.md`, the list of PRs, and every story attached (`.github/workflows/release.yml`).
 
 ## License
 

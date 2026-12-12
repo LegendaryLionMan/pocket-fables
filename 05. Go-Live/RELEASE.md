@@ -1,6 +1,18 @@
 # Go-Live & Release Checklist
 
-Use this checklist before tagging and publishing a release to GitHub (`origin`).
+Releases are automatic: every merged PR publishes a release — fewer than 5 PRs in the release → patch (`v1.1.1` → `v1.1.2`), 5 or more PRs → minor (`v1.1.4` → `v1.2.0`); the major number changes only with the owner's approval.
+
+| Event | What happens |
+| :--- | :--- |
+| PR merged into `main` | `.github/workflows/auto-release.yml` runs `tools/auto_release.py prepare`: counts the PRs merged since the last `v*` tag, bumps the version (1–4 PRs → patch, 5+ → minor), moves `CHANGELOG.md` `[Unreleased]` into `## [vX.Y.Z] - date` with a **Pull requests** list, rebuilds the shelf footer, checks version parity, opens the pull request `release: vX.Y.Z`, merges it into `main` once the required checks pass (`main` is protected) and tags the merge |
+| Release pull request open | Pull requests opened with `GITHUB_TOKEN` start no workflows, so the job starts `ci.yml` and `pages.yml` on `release/vX.Y.Z` itself (they report the required `test-and-audit` and `build` checks), re-runs them after updating the branch, and stops on a failed check or a conflict |
+| Any PR that changes the version | CI step *Versions are bumped only by the release workflow* fails it — the rule holds whichever harness, LLM or person wrote the PR |
+| Tag created | The same job starts `release.yml` on the tag (GitHub Release with the CHANGELOG notes + `estrela-e-a-cidade-dos-comboios.html`) and `pages.yml` (site with the new footer) |
+| Major release | Only with the owner's approval: **Actions → Release on merge → Run workflow → bump: major** |
+
+Several PRs merged while a release is running are picked up together by the next run (5 or more → minor). A run that finds no new PR does nothing.
+
+Use the checklist below for each PR before merging, and to check a release afterwards.
 
 ## 1. Repository & Hygiene Readiness
 
@@ -20,24 +32,15 @@ Use this checklist before tagging and publishing a release to GitHub (`origin`).
   ```
 - [ ] Visually inspect `04. Documentation/header-banner.png` and `qa_screenshots/*.png` if branding or UI changed.
 
-## 2. SemVer Version Bump & Metadata Sync
+## 2. In the PR
 
-Ask the owner before bumping (default `+1` patch). Sync the chosen version in:
+- [ ] Describe the change under `## [Unreleased]` in [`CHANGELOG.md`](../CHANGELOG.md) (the release moves it into the version section; with no notes the PR titles are used).
+- [ ] Do **not** change version numbers or push tags: the release workflow owns `pyproject.toml`, `__version__`, `tools/branding.json` `version` and the README badge.
+- [ ] Mirrored skills identical in `.agents/skills/` and `.github/skills/`.
 
-- [ ] [`pyproject.toml`](../pyproject.toml) (`version = "X.Y.Z"`)
-- [ ] [`src/pocket_fables/__init__.py`](../src/pocket_fables/__init__.py) (`__version__`)
-- [ ] [`tools/branding.json`](../tools/branding.json) (`version` and the gold pill), then `python tools/render_branding.py`
-- [ ] [`README.md`](../README.md) (release badge)
-- [ ] [`CHANGELOG.md`](../CHANGELOG.md) (dated `## [vX.Y.Z] - YYYY-MM-DD` section)
-- [ ] Mirrored skills identical in `.agents/skills/` and `.github/skills/`
+## 3. After the Merge
 
-## 3. Publish & Verify Release
-
-- [ ] Merge the verified PR into `main`.
-- [ ] Tag and push:
-  ```powershell
-  git tag -a vX.Y.Z -m "Release vX.Y.Z"
-  git push origin main --follow-tags
-  ```
-- [ ] Pushing the tag runs `.github/workflows/release.yml`: it checks the tag matches the package version, takes the notes from the `## [vX.Y.Z]` CHANGELOG section, runs `python -m pocket_fables.cli export` and attaches every story (named by `meta.json` `download_name`). Confirm the release and its asset appear.
-- [ ] Confirm CI and the **Publish storybooks (GitHub Pages)** workflow pass on `main`, open https://legendarylionman.github.io/pocket-fables/ on a phone, and update `project-status.json`.
+- [ ] **Release on merge** succeeded: the `release: vX.Y.Z` pull request is merged into `main` and tagged; pull `main` before starting new work.
+- [ ] **Release** published `vX.Y.Z` with its notes and the attached story; the README Download link (`releases/latest/download/…`) returns it.
+- [ ] **Publish storybooks (GitHub Pages)** passed; the shelf footer shows the new version. Open https://legendarylionman.github.io/pocket-fables/ on a phone when the UI changed.
+- [ ] If the workflow failed (for example the release pull request could not be merged within 30 minutes), fix the cause and re-run it from the Actions tab or run *Release on merge* by hand with `bump: auto`; a release that was merged but not tagged is finished by the next run.

@@ -8,6 +8,9 @@ on:
   push:
     tags:
       - "v*"
+  # Started by auto-release.yml on the new tag (tags pushed with GITHUB_TOKEN do not
+  # trigger workflows), or by hand: Run workflow -> "Use workflow from" a vX.Y.Z tag.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -26,6 +29,7 @@ jobs:
         run: pip install -e .
       - name: Check the tag matches the package version
         run: |
+          case "$GITHUB_REF" in refs/tags/v*) ;; *) echo "Run this on a vX.Y.Z tag, not $GITHUB_REF." >&2; exit 1 ;; esac
           pkg="$(python -c 'import pocket_fables; print(pocket_fables.__version__)')"
           if [ "v$pkg" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match package version v$pkg." >&2

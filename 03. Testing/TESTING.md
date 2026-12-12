@@ -14,6 +14,7 @@ Run all verification commands from the repository root. Record observed evidence
 | **PF-006** | Pinned MiniMax models & music policy | `python -m pytest tests/test_mmx.py -q` |
 | **PF-007** | Slider seek & auto-advance guards | `tests/test_story_e2e.py::test_keyboard_slider_and_autoadvance_guards` |
 | **PF-008** | Installable site & offline | `python -m pytest tests/test_site.py -q`; `build-site` then a Chromium check of `Page.getInstallabilityErrors` and an offline reload |
+| **PF-009** | Release on merge | `python -m pytest tests/test_auto_release.py -q`; after a merge, *Release on merge*, *Release* and *Pages* runs succeed |
 | **TPL-002** | Root tidiness, lifecycle files, version & skill parity | `python -m pytest tests/test_project_hygiene.py -q` |
 | **TPL-003** | No secrets or personal paths | `python tools/security_audit.py` |
 
