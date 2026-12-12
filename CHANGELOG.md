@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Installable app (PWA)** on GitHub Pages: web app manifest, Estrela app icons (round "any", full-bleed maskable and Apple touch icon) and a service worker, so Android Chrome offers **Install app** and iOS can **Add to Home Screen**. The shelf is precached; each book is cached on first open and then reads offline. Added only to the published site by the new `pocket-fables build-site` command; the downloadable `book.html` stays a standalone file.
+- `tools/render_icons.py` renders the icons from Estrela's logo into `src/pocket_fables/pwa/`; every page now has an inline data-URI favicon.
+- `pocket-fables export` writes each story as its `meta.json` `download_name` (e.g. `estrela-e-a-cidade-dos-comboios.html`).
+- `.github/workflows/release.yml`: pushing a `vX.Y.Z` tag publishes the GitHub Release with the CHANGELOG notes and every story attached (and fails if the tag and package version differ).
+- The shelf shows the version (`Pocket Fables v1.1.0`) linking to its release.
+- `tests/test_site.py`: manifest shape, site-only PWA injection, standalone book, icon sizes and transparency, download names.
+
+### Changed
+- GitHub Actions moved to current majors (`checkout@v7`, `setup-python@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`) and Python 3.14 in CI.
+- `pyproject.toml` uses the SPDX `license = "MIT"` + `license-files` form (the TOML-table form is deprecated by setuptools from 2027-02-18).
+
 ## [v1.1.0] - 2026-12-12
 
 ### Added

@@ -8,6 +8,7 @@ Pocket Fables is a **local-first, multimodal children's storybook studio** power
 
 1. **100% Autonomous Shareable HTML (`src/pocket_fables/builder.py`)**:
    - Every generated `book.html` MUST run completely standalone when emailed, AirDropped, or opened offline on a phone or tablet — **zero external fonts (`@import`), zero external JS/CSS CDNs, zero relative media file dependencies**.
+   - PWA pieces (manifest link, Apple touch icon, service-worker registration) are added **only** by `build-site` to the GitHub Pages copies (`src/pocket_fables/site.py`); never emit them from `render_book_html`. The only icon inside `book.html` is the inline data-URI favicon.
    - Never duplicate base64 media payloads: illustrations live once in the DOM, per-language audio lives once in `window.__STORY__.audio`, and music tracks live once in `window.__STORY__.music`.
 2. **Mobile & Tablet-First UI/UX**:
    - Floating right-side page rail (`.side-rail`) and fixed single-row bottom player bar (`.bottom-bar`) with `env(safe-area-inset-*)` support must stay visible with **0px horizontal overflow** across `360px`–`430px` phones (portrait **and landscape**, where the rail becomes two columns and must not overlap the bar), `768px`–`1024px` tablets (portrait & landscape), and `1280px`–`1920px` desktop.
@@ -55,13 +56,13 @@ pocket-fables/
 ├── 03. Testing/             # TESTING.md (evidence matrix), BUG_REPORT.md (BUG-### log)
 ├── 04. Documentation/       # TECHNICAL.md, USER_MANUAL.md, STRUCTURE-POLICY.md, HARNESS-RULES.md, SKILLS.md, header-banner.png
 ├── 05. Go-Live/             # RELEASE.md — SemVer tag & GitHub Release checklist
-├── src/pocket_fables/       # Core package: mmx.py, builder.py, narrate.py, audit.py, paths.py, cli.py, styles/
+├── src/pocket_fables/       # Core package: mmx.py, builder.py, site.py (PWA site), narrate.py, audit.py, paths.py, cli.py, styles/, pwa/ (sw.js + app icons)
 ├── stories/                 # Canonical story source folders (narrative*.json, meta.json, images/, audio/, music/, videos/) + index.html
 ├── tests/                   # pytest suite (mmx, audit, builder, project hygiene, Playwright E2E)
-├── tools/                   # qa_capture.py, security_audit.py, render_branding.py + branding.json
+├── tools/                   # qa_capture.py, security_audit.py, render_branding.py + branding.json, render_icons.py
 ├── qa_screenshots/          # Deterministic Playwright captures (phone, phone landscape, tablet, desktop)
 ├── .agents/skills/          # Agent skills (byte-identical mirror of .github/skills/)
-├── .github/                 # skills/, workflows/ci.yml + pages.yml (GitHub Pages), PR & issue templates, CONTRIBUTING.md, copilot-instructions.md
+├── .github/                 # skills/, workflows/ci.yml + pages.yml (installable GitHub Pages site) + release.yml (tag → release), PR & issue templates, CONTRIBUTING.md, copilot-instructions.md
 └── .tmp/ · dist/            # (gitignored) scratch, raw MiniMax dumps & exported builds
 ```
 
@@ -75,6 +76,7 @@ python -m pocket_fables.cli status                      # Lifecycle stage & focu
 python -m pocket_fables.cli doctor                      # Verify mmx 1.0.31+, auth & pinned M4/H3 models
 python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
 python -m pocket_fables.cli build-all                   # Build autonomous book.html + stories/index.html
+python -m pocket_fables.cli build-site                  # Installable PWA site in dist/site (manifest, icons, service worker)
 python -m pytest tests/ -q                              # Unit + Playwright E2E checks
 python tools/qa_capture.py                              # Regenerate mobile, tablet & desktop QA screenshots
 python tools/security_audit.py                          # Secret & hardcoded-path scan
@@ -82,7 +84,7 @@ python tools/security_audit.py                          # Secret & hardcoded-pat
 
 ### Automatic Documentation & Release Gates
 - **Doc Sync Gate**: Whenever UI/UX, CLI flags, MiniMax models, or pipeline steps change, update `README.md`, `AGENTS.md`, `CHANGELOG.md`, `04. Documentation/TECHNICAL.md`, `04. Documentation/USER_MANUAL.md`, the relevant `00`–`05` stage docs, and the matching skill in **both** `.agents/skills/` and `.github/skills/` in the same cycle.
-- **Version Bump Gate**: Before pushing a release to `origin`, ask the owner, then bump the semantic version in `pyproject.toml`, `src/pocket_fables/__init__.py`, `tools/branding.json` (re-render the banner), `README.md`, and `CHANGELOG.md`, tag `vX.Y.Z`, and publish via `gh release create` (checklist: [`05. Go-Live/RELEASE.md`](05.%20Go-Live/RELEASE.md)).
+- **Version Bump Gate**: Before pushing a release to `origin`, ask the owner, then bump the semantic version in `pyproject.toml`, `src/pocket_fables/__init__.py`, `tools/branding.json` (re-render the banner), `README.md`, and `CHANGELOG.md`, then push `main` + tag `vX.Y.Z`; `.github/workflows/release.yml` publishes the GitHub Release with the CHANGELOG notes and every story attached (checklist: [`05. Go-Live/RELEASE.md`](05.%20Go-Live/RELEASE.md)).
 
 ---
 

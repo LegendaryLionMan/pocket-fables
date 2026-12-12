@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <b>Install it like an app:</b> on Android, open the site in Chrome and tap <i>Install app</i> (or <i>⋮ → Add to Home screen</i>); on iPhone/iPad use Safari's <i>Share → Add to Home Screen</i>. Stories you have opened once keep working offline.<br>
   <b>Read it right away:</b> <a href="https://legendarylionman.github.io/pocket-fables/">open the story shelf</a> on a phone, tablet or computer and tap <i>A Estrela e a Cidade dos Comboios</i> — narrated in Portuguese, English and German. To keep it offline or send it to someone, <a href="https://github.com/LegendaryLionMan/pocket-fables/releases/latest/download/estrela-e-a-cidade-dos-comboios.html">download the single HTML file</a> and open it in any browser.
 </p>
 
@@ -112,9 +113,10 @@ See [`AGENTS.md`](AGENTS.md), [`04. Documentation/TECHNICAL.md`](04.%20Documenta
 | **Autonomous Builder** | [`src/pocket_fables/builder.py`](src/pocket_fables/builder.py) | Deduplicated base64 single-file HTML storybook & story shelf generator with mobile/tablet UX & Chrome Reading Mode |
 | **PT-PT Narration** | [`src/pocket_fables/narrate.py`](src/pocket_fables/narrate.py) | Direct MiniMax `t2a_v2` HTTPS client preserving `voice_modify.intensity=-1` and European Portuguese accent prefixing |
 | **PT-PT Lockdown** | [`src/pocket_fables/audit.py`](src/pocket_fables/audit.py) | Unicode-safe PT-BR drift & stray CJK character detector |
-| **CLI & Paths** | [`src/pocket_fables/cli.py`](src/pocket_fables/cli.py), [`paths.py`](src/pocket_fables/paths.py) | Portable path resolution + `status`, `doctor`, `models`, `audit`, `build`, `build-all`, `narrate` commands |
+| **CLI & Paths** | [`src/pocket_fables/cli.py`](src/pocket_fables/cli.py), [`paths.py`](src/pocket_fables/paths.py) | Portable path resolution + `status`, `doctor`, `models`, `audit`, `build`, `build-all`, `build-site`, `export`, `narrate` commands |
 | **QA & Security** | [`tools/qa_capture.py`](tools/qa_capture.py), [`tools/security_audit.py`](tools/security_audit.py) | Multi-viewport Playwright visual QA + secret/hardcoded-path scanner |
-| **Branding** | [`tools/render_branding.py`](tools/render_branding.py), [`tools/branding.json`](tools/branding.json) | Renders the transparent-corner `1120×360 @ 2x` README banner |
+| **Installable site (PWA)** | [`src/pocket_fables/site.py`](src/pocket_fables/site.py), [`src/pocket_fables/pwa/`](src/pocket_fables/pwa/) | `build-site` adds the web app manifest, Estrela app icons and an offline service worker to the GitHub Pages copy only |
+| **Branding** | [`tools/render_branding.py`](tools/render_branding.py), [`tools/branding.json`](tools/branding.json), [`tools/render_icons.py`](tools/render_icons.py) | Renders the transparent-corner `1120×360 @ 2x` README banner and the app icons |
 
 #### Repository Layout
 
@@ -168,7 +170,8 @@ Pocket Fables follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.
 
 - Current release: **[`v1.1.0`](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.1.0)** — see [`CHANGELOG.md`](CHANGELOG.md) for full details.
 - Prebuilt autonomous HTML storybooks (ready to email or open offline on mobile/tablet) are attached directly to GitHub Releases.
-- Every push to `main` rebuilds the shelf and storybooks and publishes them to **[GitHub Pages](https://legendarylionman.github.io/pocket-fables/)** (`.github/workflows/pages.yml`).
+- Every push to `main` rebuilds the shelf and storybooks and publishes them to **[GitHub Pages](https://legendarylionman.github.io/pocket-fables/)** as an installable app (`.github/workflows/pages.yml`).
+- Pushing a `vX.Y.Z` tag publishes the GitHub Release automatically, with notes from `CHANGELOG.md` and every story attached (`.github/workflows/release.yml`).
 
 ## License
 
