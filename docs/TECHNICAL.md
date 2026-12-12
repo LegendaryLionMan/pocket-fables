@@ -36,7 +36,7 @@ Topic + Age Band + Style
 Legacy prototypes (`v12`) bloated to **62.2 MB** because illustrations were duplicated 4× (DOM + `pt`/`en`/`de` JS maps) and PT audio was duplicated 2× (DOM `data-audio` + JS `AUDIO_SRCS`).
 
 `src/pocket_fables/builder.py` eliminates all duplication:
-- **Illustrations (`images/p01..pNN.jpg`, `logo.jpg`)**: Embedded **once** as `data:image/jpeg;base64,...` inside the `<img>` tags in HTML (`loading="eager"` for pages 1–2, `loading="lazy"` for pages 3–10).
+- **Illustrations (`images/p01..pNN.jpg`, `logo.jpg`)**: Embedded **once** as `data:image/jpeg;base64,...` inside the `<img>` tags in HTML (`loading="eager"` for pages 1–2, `loading="lazy"` for pages 3+).
 - **Audio (`audio/{pt,en,de}/p01..pNN.mp3`)**: Embedded **once** per language inside `window.__STORY__.audio` and loaded dynamically onto `<audio id="narration">` on demand.
 - **Music (`music/*.mp3`)**: Embedded **once** inside `window.__STORY__.music` (`<audio id="music" preload="none">`).
 - **Video Montage (`videos/*montage*.mp4` + `*.gif` poster)**: Embedded **once** inside `<video id="video-frame" preload="none" poster="data:image/gif;base64,...">`.
@@ -53,7 +53,29 @@ Key architectural guarantees in `BOOK_JS`:
 - **Seamless Auto-Advance in `Lê-me` Mode**: When `<audio id="narration">` fires `ended` in `read-to-me` mode, the runtime marks the page complete in `completedSet`, waits 650 ms, calls `goToPage(cur + 1, { scroll: true, autoplay: true })`, and triggers the confetti celebration upon finishing the last page.
 - **Singleton Sky Layers**: `.starfield` (65 twinkling stars) and `.cloud-sweep` are created once and toggled via CSS `.visible` opacity transitions — zero DOM leaks while scrolling.
 - **Full I18N Reactivity**: Switching `PT` / `EN` / `DE` atomically updates `document.title`, `#title`, `#subtitle`, all 10 paragraphs, all 10 comic speech bubbles, mode/player/video/end-card labels, ARIA labels, `document.documentElement.lang`, and switches the narration source while cleanly pausing active playback.
-- **Null-Safe Controls & Scrubbable Progress**: All DOM queries are guarded; clicking/tapping `#progress-wrap` seeks `audio.currentTime` and updates `aria-valuenow`.
+- **Null-Safe Controls & Scrubbable Progress**: All DOM queries are guarded; `#progress-wrap` is a `role="slider"` (44px hit area around the 16px `.progress-track`) supporting pointer drag-scrub and `←/→/Home/End`, updating `aria-valuenow` / `aria-valuetext`.
+- **Cancellable Auto-Advance**: the 650 ms read-to-me page turn is stored in `advanceTimer` and cleared by `stopNarration()` and mode changes; `audio` `play`/`pause` events keep the play button in sync and pause the video montage.
+- **Scroll Tracking**: the page observer keeps a `Map` of every section's latest ratio and is ignored while narration plays, so indicators never drift from the page being read.
+- **Keyboard Safety**: global shortcuts ignore modifier keys, form fields and `<video>`, and `Space` is left to a focused button/link/slider.
+
+## 3b. Animation System (v1.1)
+
+All motion is CSS-driven and disappears under `prefers-reduced-motion: reduce` (global `animation/transition: none`) and in `@media print`.
+- **Sky cross-fade**: `--sky-a/b/c` are registered with `@property` (`<color>`) and transitioned on `body`; `.sky-bg` paints `linear-gradient(var(--sky-a), var(--sky-b), var(--sky-c))`. Browsers without `@property` switch instantly.
+- **Singleton ambient layers**: `.cloud-puffs` (pages 1–5), `.cloud-sweep` (5–7) and `.starfield` (8–10, with 2 `.shooting-star`s) are created once and toggled with `.visible`.
+- **Scroll reveal**: a `<head>` script adds `html.reveal-on` only when `IntersectionObserver` exists; under `prefers-reduced-motion: no-preference`, `.page-card` / `.video-montage` / `.end-card` without `.in-view` start hidden and a one-shot observer adds `.in-view`. `goToPage()` marks its target in view immediately and plays `.arrive`.
+- **Sticker drag**: `#sticker` carries the inline drag `transform`; the inner `.sticker-float` carries the idle float/spin-in animation, so the animation never overrides the drag.
+- Use `animation-fill-mode: backwards` (not `both`) on elements that also have hover/active transforms, or the finished animation will pin `transform` and block them.
+
+## 3c. Responsive Breakpoints
+
+| Range | Layout |
+| :--- | :--- |
+| `≤ 480px` | Tighter card padding for larger illustrations |
+| `≤ 680px` | Phone: circular music button, no time readout, 32px rail dots |
+| `landscape and height ≤ 540px and width ≥ 560px` | Phone landscape: compact cover, 2-column spread, 2-column rail above a 60px bar |
+| `≥ 900px` | Tablet landscape & desktop 2-column spread |
+| `≥ 1360px` | Wide desktop: 1160px stage |
 
 ---
 

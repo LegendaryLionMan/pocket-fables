@@ -4,6 +4,27 @@ All notable changes to **Pocket Fables** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Reader animations** (all switched off under `prefers-reduced-motion` and in print): smooth sky cross-fade between pages (registered `@property` colours), drifting daytime clouds (pages 1–5), shooting stars at night, cover entrance + bobbing "Toca na Estrela!" hint, one-shot scroll-reveal of page cards with spinning page badge, popping/wiggling comic bubbles, "arrive" bounce when jumping to a page, highlighter-pen sweep on the active sentence, pulsing play button + striped progress bar while narrating, bobbing music note, END medal spin-in, badge shine, staggered END buttons, swaying confetti, and staggered shelf cards.
+- **Phone landscape layout** (`orientation: landscape` and height ≤ 540px): compact cover, side-by-side spread, and a two-column page rail that sits clear of the player bar.
+- Wider stage on large desktops (≥ 1360px) for bigger illustrations; tighter card padding on phones ≤ 480px.
+- Progress bar is now a real slider: drag to scrub on touch/mouse/pen, `←/→` seek ±5 s, `Home/End`, with a 44px-tall hit area.
+- Double-tap the golden star sticker to send it home.
+- E2E tests for phone landscape (844×390) and 1920×1080, 44px tap targets, rail/bar overlap, sticker drag, keyboard slider, auto-advance cancel, and reduced-motion/print visibility; QA capture adds `07_phone_landscape.png`.
+
+### Fixed
+- Dragging the END-card star did nothing (its float animation overrode the drag transform).
+- `Space` on a focused button or link started narration instead of activating that control.
+- In phone landscape the page rail overlapped the bottom bar and each page card was taller than the visible area.
+- `↩ Prateleira` pill was 40px tall (below the 44px tap-target rule); hover styles stuck after tapping on touch screens.
+- The 650 ms read-to-me auto-advance could not be cancelled — pausing, switching mode or language right after a page ended still turned the page and resumed playback.
+- Scrolling while narration played moved the page indicators away from the page being read; the scroll tracker also only compared sections whose visibility had just changed.
+- The play button stayed in "playing" state when the OS, a headset or another app paused the audio; narration and the video montage could play at the same time.
+- Illustrations for pages 3+ now actually use `loading="lazy"` (documented but missing); the montage video choice is now deterministic (sorted).
+- Skip link and language group label now translate; smooth scrolling honours `prefers-reduced-motion`.
+
 ## [v1.0.0] - 2026-12-09
 
 ### Added

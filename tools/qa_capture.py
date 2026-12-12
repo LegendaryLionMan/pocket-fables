@@ -58,7 +58,7 @@ def capture_all() -> int:
             page.on("pageerror", lambda e: errors.append(f"mobile pageerror: {e}"))
             page.on("console", lambda m: errors.append(f"mobile console.{m.type}: {m.text}") if m.type == "error" else None)
             page.goto(book_url, wait_until="load")
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(1300)  # let cover entrance animations settle
             overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert overflow <= 0, f"Mobile horizontal overflow: {overflow}px"
             page.click("#cover-logo-btn")
@@ -104,9 +104,9 @@ def capture_all() -> int:
             page.on("pageerror", lambda e: errors.append(f"desktop pageerror: {e}"))
             page.goto(book_url, wait_until="load")
             page.locator("#reward").scroll_into_view_if_needed()
-            page.wait_for_timeout(450)
+            page.wait_for_timeout(1300)  # medal spin-in + button stagger
             page.click("#celebrate-btn")
-            page.wait_for_timeout(450)
+            page.wait_for_timeout(700)
             overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert overflow <= 0, f"Desktop overflow: {overflow}px"
             page.screenshot(path=str(QA_DIR / "05_desktop_end_card.png"))
@@ -123,6 +123,21 @@ def capture_all() -> int:
             page.screenshot(path=str(QA_DIR / "06_shelf_mobile.png"))
             ctx.close()
 
+            # 7. Phone landscape (844x390) — compact picture-book spread + 2-column page rail
+            ctx = browser.new_context(viewport={"width": 844, "height": 390}, device_scale_factor=2, has_touch=True)
+            page = ctx.new_page()
+            page.on("pageerror", lambda e: errors.append(f"phone-land pageerror: {e}"))
+            page.goto(book_url, wait_until="load")
+            page.click('.side-rail-btn[data-page-target="3"]')
+            page.wait_for_timeout(1300)
+            overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+            assert overflow <= 0, f"Phone landscape overflow: {overflow}px"
+            rail_bottom = page.evaluate("document.querySelector('.side-rail').getBoundingClientRect().bottom")
+            bar_top = page.evaluate("document.querySelector('.bottom-bar').getBoundingClientRect().top")
+            assert rail_bottom <= bar_top + 1, "Phone landscape: side rail overlaps bottom bar"
+            page.screenshot(path=str(QA_DIR / "07_phone_landscape.png"))
+            ctx.close()
+
             browser.close()
     finally:
         httpd.shutdown()
@@ -130,7 +145,7 @@ def capture_all() -> int:
     if errors:
         print("QA CAPTURE ERRORS:", errors, file=sys.stderr)
         return 1
-    print(f"QA CAPTURE PASSED: 6 screenshots saved to {QA_DIR}")
+    print(f"QA CAPTURE PASSED: 7 screenshots saved to {QA_DIR}")
     return 0
 
 

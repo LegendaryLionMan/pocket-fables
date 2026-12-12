@@ -39,6 +39,13 @@ Every storybook adapts smoothly from compact phones (`360–430 px`) to portrait
 | <img src="qa_screenshots/04_tablet_landscape.png" width="260" alt="Tablet Landscape Spread"> | <img src="qa_screenshots/05_desktop_end_card.png" width="260" alt="END Celebration Card"> | <img src="qa_screenshots/06_shelf_mobile.png" width="220" alt="Story Shelf"> |
 | Side-by-side picture-book spread (illustration left, large dyslexia-friendly typography right) on wide tablets & desktop. | Embedded animated video montage + celebratory Estrela medal, draggable golden star sticker, confetti & replay button. | Responsive shelf listing every story in `stories/` with inline covers and age badges. |
 
+| Phone Landscape (`844×390`) |
+| :---: |
+| <img src="qa_screenshots/07_phone_landscape.png" width="420" alt="Phone Landscape Spread"> |
+| Compact side-by-side spread with a two-column page rail that stays clear of the player bar. |
+
+Gentle motion brings each page to life — the sky cross-fades between pages, clouds drift by day and shooting stars cross the night, page cards and comic bubbles pop in as you scroll, the active sentence is swept with a highlighter, and the END medal spins in. Everything switches off automatically when the device asks for reduced motion.
+
 ---
 
 ## Flagship Story: *A Estrela e a Cidade dos Comboios*

@@ -20,6 +20,9 @@
       color: var(--ink);
       min-height: 100vh;
       padding: clamp(20px, 4vw, 44px) clamp(14px, 3vw, 28px);
+      padding-left: max(clamp(14px, 3vw, 28px), env(safe-area-inset-left, 0px));
+      padding-right: max(clamp(14px, 3vw, 28px), env(safe-area-inset-right, 0px));
+      padding-bottom: calc(clamp(20px, 4vw, 44px) + env(safe-area-inset-bottom, 0px));
     }
     .container { max-width: 980px; margin: 0 auto; }
     .hero { text-align: center; margin-bottom: 32px; }
@@ -60,10 +63,30 @@
       flex-direction: column;
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .story-card:hover, .story-card:focus-visible {
+    .story-card { animation: shelfIn 0.6s cubic-bezier(0.2, 1.25, 0.4, 1) backwards; }
+    .story-card:nth-child(2) { animation-delay: 0.08s; }
+    .story-card:nth-child(3) { animation-delay: 0.16s; }
+    .story-card:nth-child(n+4) { animation-delay: 0.24s; }
+    .story-card:focus-visible {
       transform: translateY(-4px);
       box-shadow: 0 12px 0 var(--ink), 0 20px 38px rgba(0,0,0,0.2);
-      outline: none;
+      outline: 4px solid #4D96FF;
+      outline-offset: 4px;
+    }
+    @media (hover: hover) {
+      .story-card:hover {
+        transform: translateY(-4px) rotate(-0.6deg);
+        box-shadow: 0 12px 0 var(--ink), 0 20px 38px rgba(0,0,0,0.2);
+      }
+      .story-card:hover .story-thumb { transform: rotate(-6deg) scale(1.04); }
+    }
+    .story-card:active { transform: translateY(2px); box-shadow: 0 4px 0 var(--ink); }
+    @keyframes shelfIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.96); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
     .story-thumb-wrap {
       position: relative;
@@ -85,6 +108,7 @@
       object-fit: cover;
       display: block;
       box-shadow: 0 4px 0 rgba(26,10,26,0.2);
+      transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
     }
     .story-badge {
       position: absolute;

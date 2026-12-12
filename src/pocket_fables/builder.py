@@ -160,7 +160,7 @@ def load_story_bundle(story_dir: Path) -> dict[str, Any]:
     video_uri = ""
     video_poster_uri = ""
     if videos_dir.is_dir():
-        montage_candidates = list(videos_dir.glob("*montage*.mp4")) or sorted(videos_dir.glob("*.mp4"))
+        montage_candidates = sorted(videos_dir.glob("*montage*.mp4")) or sorted(videos_dir.glob("*.mp4"))
         if montage_candidates:
             video_uri = encode_data_uri(montage_candidates[0], "video/mp4")
         gif_candidates = sorted(videos_dir.glob("*.gif"))
@@ -240,25 +240,62 @@ body {
   background: #B8E4F9;
 }
 
-/* === 10-STEP TIME-OF-DAY SKY GRADIENT (Fixed GPU layer — mobile Safari & Chrome safe) === */
+/* === 10-STEP TIME-OF-DAY SKY GRADIENT (Fixed GPU layer — mobile Safari & Chrome safe) ===
+   Registered colour properties let the gradient cross-fade smoothly between pages
+   (browsers without @property simply switch instantly). */
+@property --sky-a { syntax: '<color>'; inherits: true; initial-value: #B8E4F9; }
+@property --sky-b { syntax: '<color>'; inherits: true; initial-value: #EAF8FF; }
+@property --sky-c { syntax: '<color>'; inherits: true; initial-value: #FFE9A0; }
+body {
+  --sky-a: #B8E4F9; --sky-b: #EAF8FF; --sky-c: #FFE9A0;
+  transition: --sky-a 1.1s ease, --sky-b 1.1s ease, --sky-c 1.1s ease;
+}
 .sky-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, #B8E4F9 0%, #EAF8FF 40%, #FFF4C2 80%, #FFE082 100%);
-  transition: background 0.8s ease;
+  background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 52%, var(--sky-c) 100%);
 }
-body.page-bg-1  .sky-bg { background: linear-gradient(180deg, #B8E4F9 0%, #EAF8FF 40%, #FFF4C2 80%, #FFE082 100%); }
-body.page-bg-2  .sky-bg { background: linear-gradient(180deg, #9AD6F5 0%, #D9F2FF 50%, #FFF7DC 100%); }
-body.page-bg-3  .sky-bg { background: linear-gradient(180deg, #7EC8F2 0%, #C2EAFA 52%, #FFF5D1 100%); }
-body.page-bg-4  .sky-bg { background: linear-gradient(180deg, #62B6EB 0%, #B2E0F7 52%, #FFECC7 100%); }
-body.page-bg-5  .sky-bg { background: linear-gradient(180deg, #5BAAD6 0%, #FFD68A 55%, #FFAB6B 100%); }
-body.page-bg-6  .sky-bg { background: linear-gradient(180deg, #FF9E5E 0%, #FFB77D 50%, #FF7C82 100%); }
-body.page-bg-7  .sky-bg { background: linear-gradient(180deg, #F56B7A 0%, #C86DD7 48%, #6D2E8F 100%); }
-body.page-bg-8  .sky-bg { background: linear-gradient(180deg, #7B3FA0 0%, #442C7A 55%, #1A1A4E 100%); }
-body.page-bg-9  .sky-bg { background: linear-gradient(180deg, #3B1F73 0%, #191B5E 58%, #0C0E36 100%); }
-body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E38 60%, #050724 100%); }
+body.page-bg-1  { --sky-a: #B8E4F9; --sky-b: #EAF8FF; --sky-c: #FFE9A0; }
+body.page-bg-2  { --sky-a: #9AD6F5; --sky-b: #D9F2FF; --sky-c: #FFF7DC; }
+body.page-bg-3  { --sky-a: #7EC8F2; --sky-b: #C2EAFA; --sky-c: #FFF5D1; }
+body.page-bg-4  { --sky-a: #62B6EB; --sky-b: #B2E0F7; --sky-c: #FFECC7; }
+body.page-bg-5  { --sky-a: #5BAAD6; --sky-b: #FFD68A; --sky-c: #FFAB6B; }
+body.page-bg-6  { --sky-a: #FF9E5E; --sky-b: #FFB77D; --sky-c: #FF7C82; }
+body.page-bg-7  { --sky-a: #F56B7A; --sky-b: #C86DD7; --sky-c: #6D2E8F; }
+body.page-bg-8  { --sky-a: #7B3FA0; --sky-b: #442C7A; --sky-c: #1A1A4E; }
+body.page-bg-9  { --sky-a: #3B1F73; --sky-b: #191B5E; --sky-c: #0C0E36; }
+body.page-bg-10 { --sky-a: #161A54; --sky-b: #0B0E38; --sky-c: #050724; }
+
+/* Daytime puffy clouds (singleton layer, pages 1–5) */
+.cloud-puffs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.cloud-puffs.visible { opacity: 1; }
+.cloud-puffs span {
+  position: absolute;
+  left: -220px;
+  width: 120px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 34px -18px 0 6px rgba(255, 255, 255, 0.75), 70px -4px 0 2px rgba(255, 255, 255, 0.75);
+  animation: puffDrift 48s linear infinite;
+}
+.cloud-puffs span:nth-child(1) { top: 9%; }
+.cloud-puffs span:nth-child(2) { top: 34%; transform: scale(0.7); animation-duration: 64s; animation-delay: -22s; opacity: 0.8; }
+.cloud-puffs span:nth-child(3) { top: 62%; transform: scale(0.85); animation-duration: 56s; animation-delay: -40s; opacity: 0.65; }
+@keyframes puffDrift {
+  from { translate: 0 0; }
+  to { translate: calc(100vw + 440px) 0; }
+}
 
 /* === SINGLETON AMBIENT SKY LAYERS (No DOM Leak) === */
 .starfield {
@@ -284,6 +321,24 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
 @keyframes twinkle {
   0%, 100% { opacity: 0.25; transform: scale(0.8); }
   50% { opacity: 1; transform: scale(1.25); }
+}
+.starfield .shooting-star {
+  position: absolute;
+  top: 12%;
+  left: 70%;
+  width: 110px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0), #FFF 70%, #FFE97A);
+  opacity: 0;
+  transform: rotate(-24deg);
+  animation: shootingStar 7s ease-in 2s infinite;
+}
+.starfield .shooting-star:nth-of-type(2) { top: 30%; left: 35%; animation-duration: 11s; animation-delay: 5.5s; }
+@keyframes shootingStar {
+  0%, 86% { opacity: 0; translate: 0 0; }
+  88% { opacity: 1; }
+  100% { opacity: 0; translate: -260px 116px; }
 }
 
 .cloud-sweep {
@@ -329,7 +384,8 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   max-width: 980px;
   margin: 0 auto;
   padding: clamp(14px, 2.5vw, 28px);
-  padding-right: calc(var(--rail-w) + 22px);
+  padding-left: max(clamp(14px, 2.5vw, 28px), env(safe-area-inset-left, 0px));
+  padding-right: calc(var(--rail-w) + 22px + env(safe-area-inset-right, 0px));
   padding-bottom: calc(var(--bar-h) + 56px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -376,12 +432,19 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   padding: 0;
   flex-shrink: 0;
 }
-.side-rail-btn:hover { background: #FFF3B0; transform: scale(1.08); }
+@media (hover: hover) {
+  .side-rail-btn:hover { background: #FFF3B0; transform: scale(1.08); }
+}
 .side-rail-btn.active {
   background: var(--gold);
   color: var(--ink);
   transform: scale(1.14);
   box-shadow: 0 2px 0 var(--ink);
+  animation: dotPop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes dotPop {
+  0% { transform: scale(0.8); }
+  100% { transform: scale(1.14); }
 }
 .side-rail-btn[data-done="1"]:not(.active) {
   background: var(--mint);
@@ -401,6 +464,15 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   box-shadow: 0 8px 0 var(--ink), 0 18px 40px rgba(30, 15, 45, 0.22);
   position: relative;
   overflow: visible;
+  animation: coverIn 0.75s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+@keyframes coverIn {
+  0% { opacity: 0; transform: translateY(-18px) scale(0.96); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes riseIn {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: none; }
 }
 .cover-sparkles {
   position: absolute;
@@ -448,10 +520,12 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   font-size: 0.88rem;
   text-decoration: none;
   box-shadow: 0 3px 0 var(--ink);
-  min-height: 40px;
+  min-height: 44px;
   transition: transform 0.15s ease, background 0.15s ease;
 }
-.shelf-pill:hover { background: #FFF; transform: translateY(-1px); }
+@media (hover: hover) {
+  .shelf-pill:hover { background: #FFF; transform: translateY(-1px); }
+}
 .shelf-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 
 .age-pill {
@@ -525,7 +599,13 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   box-shadow: 0 2px 0 var(--ink);
   position: relative;
   z-index: 4;
+  animation: hintBob 1.8s ease-in-out 1s infinite;
 }
+@keyframes hintBob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
+.cover.firing .tap-fire-hint { animation-play-state: paused; }
 
 /* Multi-layered Flame Plume erupting outward & upward-right from Estrela's portrait */
 .cover-flame {
@@ -573,6 +653,7 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   text-shadow: 0 3px 0 rgba(255, 255, 255, 0.9), 0 5px 14px rgba(0, 0, 0, 0.12);
   position: relative;
   z-index: 4;
+  animation: riseIn 0.6s ease-out 0.2s both;
 }
 .cover p.subtitle {
   margin: 0;
@@ -581,6 +662,7 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   color: var(--ink);
   position: relative;
   z-index: 4;
+  animation: riseIn 0.6s ease-out 0.32s both;
 }
 
 /* === MODE & LANGUAGE TOGGLES === */
@@ -601,7 +683,9 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   border-radius: 999px;
   padding: 4px;
   box-shadow: 0 3px 0 var(--ink);
+  animation: riseIn 0.55s ease-out 0.44s both;
 }
+.lang-toggle { animation-delay: 0.54s; }
 .mode-btn, .lang-btn {
   background: transparent;
   border: 0;
@@ -620,6 +704,7 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   background: var(--ink);
   color: var(--gold);
 }
+.mode-btn:active, .lang-btn:active { transform: scale(0.94); }
 .mode-btn:focus-visible, .lang-btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 
 /* === STORY PAGE CARDS === */
@@ -636,10 +721,48 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   gap: clamp(14px, 2.2vw, 24px);
   align-items: center;
   scroll-margin-top: 18px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: opacity 0.6s ease, transform 0.65s cubic-bezier(0.2, 1.15, 0.4, 1), box-shadow 0.25s ease;
 }
 .page-card.is-current {
   box-shadow: 0 8px 0 var(--ink), 0 0 0 4px var(--gold), 0 18px 36px rgba(15, 10, 35, 0.22);
+}
+
+/* Scroll-reveal: only armed when JS adds .reveal-on to <html> and motion is welcome,
+   so content is never hidden for reduced-motion users, print, or no-JS. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on .page-card:not(.in-view),
+  .reveal-on .video-montage:not(.in-view),
+  .reveal-on .end-card:not(.in-view) {
+    opacity: 0;
+    transform: translateY(40px) scale(0.97) rotate(-0.6deg);
+  }
+}
+.video-montage, .end-card {
+  transition: opacity 0.6s ease, transform 0.65s cubic-bezier(0.2, 1.15, 0.4, 1);
+}
+.page-card.in-view .page-num-badge { animation: badgeSpin 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both; }
+.page-card.in-view .page-text-wrap { animation: riseIn 0.6s ease-out 0.18s both; }
+.page-card.in-view .comic-bubble { animation: bubblePop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 0.3s both; }
+.page-card.is-current .comic-bubble {
+  animation: bubblePop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 0.1s both, bubbleWiggle 2.6s ease-in-out 0.9s infinite;
+}
+.page-card.arrive { animation: cardArrive 0.7s cubic-bezier(0.2, 1.3, 0.4, 1); }
+@keyframes badgeSpin {
+  0% { opacity: 0; transform: rotate(-200deg) scale(0.2); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes bubblePop {
+  0% { opacity: 0; transform: scale(0.2) rotate(-18deg); }
+  100% { opacity: 1; transform: scale(1) rotate(3deg); }
+}
+@keyframes bubbleWiggle {
+  0%, 100% { transform: scale(1) rotate(3deg); }
+  50% { transform: scale(1.07) rotate(-3deg); }
+}
+@keyframes cardArrive {
+  0% { transform: scale(0.965); }
+  55% { transform: scale(1.012); }
+  100% { transform: scale(1); }
 }
 
 /* Tablet Landscape & Desktop Side-by-Side Storybook Spread */
@@ -745,12 +868,17 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   display: inline;
   padding: 2px 4px;
   border-radius: 8px;
-  transition: background 0.25s ease, box-shadow 0.25s ease;
+  /* Highlighter-pen sweep: the marker grows left→right when a sentence becomes active */
+  background-image: linear-gradient(#FFE566, #FFE566);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0% 100%;
+  transition: background-size 0.5s ease, box-shadow 0.25s ease;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 .sentence.sent-active {
-  background: #FFE566;
+  background-size: 100% 100%;
   box-shadow: 0 2px 0 rgba(26, 10, 26, 0.18);
 }
 
@@ -774,6 +902,15 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   transition: transform 0.12s ease;
 }
 .page-play-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+@media (hover: hover) {
+  .page-play-chip:hover { transform: translateY(-2px) rotate(-1deg); }
+}
+.page-card.is-current .page-play-chip { animation: chipNudge 3.2s ease-in-out 1.2s infinite; }
+@keyframes chipNudge {
+  0%, 82%, 100% { transform: none; }
+  86% { transform: translateY(-3px) rotate(-2deg); }
+  92% { transform: translateY(0) rotate(2deg); }
+}
 
 /* === VIDEO MONTAGE SECTION === */
 .video-montage {
@@ -785,6 +922,11 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   margin: 26px 0;
   box-shadow: 0 8px 0 var(--ink);
   text-align: center;
+}
+.video-montage.in-view { animation: goldGlow 3s ease-in-out 0.6s infinite; }
+@keyframes goldGlow {
+  0%, 100% { box-shadow: 0 8px 0 var(--ink), 0 0 0 rgba(255, 217, 61, 0); }
+  50% { box-shadow: 0 8px 0 var(--ink), 0 0 28px rgba(255, 217, 61, 0.55); }
 }
 .video-montage__title {
   font-family: var(--font-display);
@@ -844,6 +986,23 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   font-size: 0.9rem;
   letter-spacing: 0.04em;
   margin-bottom: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.end-card__badge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-18deg);
+  animation: badgeShine 3.4s ease-in-out 1s infinite;
+}
+@keyframes badgeShine {
+  0%, 60% { left: -60%; }
+  100% { left: 130%; }
 }
 .end-card h2 {
   font-family: var(--font-display);
@@ -866,22 +1025,43 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   justify-content: center;
   margin: 14px 0 18px;
 }
+/* Outer .sticker carries the drag translate (inline style); the inner .sticker-float carries
+   the idle float animation — keeping them on separate elements stops the CSS animation from
+   overriding the drag transform. */
 .sticker {
   width: 168px;
   height: 168px;
   cursor: grab;
   user-select: none;
+  -webkit-user-select: none;
   touch-action: none;
+  position: relative;
+  z-index: 3;
+  transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.sticker.dragging { cursor: grabbing; transition: none; }
+.sticker-float {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   filter: drop-shadow(0 6px 0 rgba(26, 10, 26, 0.28));
   animation: stickerFloat 3.4s ease-in-out infinite;
 }
-.sticker:active { cursor: grabbing; animation-play-state: paused; }
+.sticker-float svg { width: 100%; height: 100%; }
+.end-card.in-view .sticker-float {
+  animation: medalIn 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) 0.25s both, stickerFloat 3.4s ease-in-out 1.15s infinite;
+}
+.sticker.dragging .sticker-float { animation-play-state: paused; filter: drop-shadow(0 14px 6px rgba(26, 10, 26, 0.3)); }
 @keyframes stickerFloat {
   0%, 100% { transform: translateY(0) rotate(-3deg); }
   50% { transform: translateY(-8px) rotate(3deg); }
+}
+@keyframes medalIn {
+  0% { opacity: 0; transform: scale(0.2) rotate(-300deg); }
+  70% { opacity: 1; transform: scale(1.12) rotate(8deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(-3deg); }
 }
 
 .cta-btn {
@@ -903,9 +1083,15 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   gap: 8px;
   transition: transform 0.12s ease, background 0.15s ease;
 }
-.cta-btn:hover { background: var(--gold); }
 .cta-btn--primary { background: var(--gold); }
-.cta-btn--primary:hover { background: #FFE673; }
+@media (hover: hover) {
+  .cta-btn:hover { background: var(--gold); transform: translateY(-2px); }
+  .cta-btn--primary:hover { background: #FFE673; }
+}
+.end-card.in-view .end-card__actions > * { animation: riseIn 0.5s ease-out backwards; }
+.end-card.in-view .end-card__actions > :nth-child(1) { animation-delay: 0.3s; }
+.end-card.in-view .end-card__actions > :nth-child(2) { animation-delay: 0.38s; }
+.end-card.in-view .end-card__actions > :nth-child(3) { animation-delay: 0.46s; }
 .cta-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
 .cta-btn:focus-visible { outline: 4px solid var(--sky); outline-offset: 3px; }
 
@@ -928,11 +1114,13 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   top: -20px;
   width: 12px;
   height: 12px;
-  animation: confettiFall 2.8s linear forwards;
+  animation: confettiFall 2.8s cubic-bezier(0.3, 0.1, 0.6, 1) forwards;
 }
 @keyframes confettiFall {
-  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(108vh) rotate(720deg); opacity: 0; }
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  35% { transform: translate(var(--drift, 0px), 36vh) rotate(260deg); opacity: 1; }
+  70% { transform: translate(calc(var(--drift, 0px) * -0.6), 72vh) rotate(520deg); opacity: 1; }
+  100% { transform: translate(calc(var(--drift, 0px) * 0.4), 108vh) rotate(720deg); opacity: 0; }
 }
 
 /* === SINGLE-ROW ALWAYS-VISIBLE BOTTOM PLAYER BAR === */
@@ -948,6 +1136,8 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   border-top: 3.5px solid var(--ink);
   box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.14);
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
 }
 .bottom-bar__inner {
   max-width: 920px;
@@ -978,7 +1168,9 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   box-shadow: 0 3px 0 var(--ink);
   transition: transform 0.12s ease, background 0.15s ease;
 }
-.pn button:hover:not(:disabled) { background: var(--gold); }
+@media (hover: hover) {
+  .pn button:hover:not(:disabled) { background: var(--gold); }
+}
 .pn button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .pn button:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
 
@@ -1006,27 +1198,63 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   box-shadow: 0 4px 0 var(--ink);
   transition: transform 0.12s ease, background 0.15s ease;
   flex-shrink: 0;
+  position: relative;
 }
 .play-btn[data-state="playing"] { background: var(--mint); }
 .play-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.play-btn[data-state="playing"]::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 3px solid var(--mint);
+  pointer-events: none;
+  animation: playPulse 1.5s ease-out infinite;
+}
+@keyframes playPulse {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
 
+/* Progress: the outer element is a 44px-tall touch/keyboard slider; the inner track is the visual bar */
 .progress {
   flex: 1 1 auto;
   min-width: 60px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+  position: relative;
+  outline: none;
+}
+.progress-track {
+  flex: 1 1 auto;
   height: 16px;
   background: #EDE4F0;
   border: 2.5px solid var(--ink);
   border-radius: 999px;
   overflow: hidden;
-  cursor: pointer;
   position: relative;
 }
+.progress:focus-visible .progress-track { outline: 3px solid var(--sky); outline-offset: 3px; }
 .progress-bar {
   height: 100%;
   width: 0%;
   background: linear-gradient(90deg, var(--coral), var(--gold));
   border-radius: 999px;
   transition: width 0.1s linear;
+}
+.bottom-bar.is-playing .progress-bar {
+  background:
+    repeating-linear-gradient(-45deg, rgba(255,255,255,0.28) 0 8px, transparent 8px 16px),
+    linear-gradient(90deg, var(--coral), var(--gold));
+  background-size: 22.6px 22.6px, 100% 100%;
+  animation: barStripes 0.9s linear infinite;
+}
+@keyframes barStripes {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 22.6px 0, 0 0; }
 }
 .time-readout {
   font-variant-numeric: tabular-nums;
@@ -1059,6 +1287,12 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   white-space: nowrap;
 }
 .music-btn.active { background: var(--violet); color: #FFF; }
+.music-icon { display: inline-block; }
+.music-btn.active .music-icon { animation: noteBob 0.9s ease-in-out infinite alternate; }
+@keyframes noteBob {
+  0% { transform: translateY(1px) rotate(-10deg); }
+  100% { transform: translateY(-3px) rotate(10deg); }
+}
 .music-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 
 .pn button:focus-visible, .play-btn:focus-visible, .music-btn:focus-visible {
@@ -1084,12 +1318,62 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
   .bottom-bar__inner { gap: 7px; }
 }
 
+/* Phones: tighter card padding so illustrations get more width */
+@media (max-width: 480px) {
+  .page-card { padding: 10px; gap: 12px; }
+  .page-text-wrap { padding: 12px 12px 14px; }
+  .page-illustration-wrap { border-radius: 14px; }
+}
+
 /* Very small phones (<= 375px) */
 @media (max-width: 375px) {
   .cover-toggles { gap: 8px; }
   .mode-btn, .lang-btn { padding: 8px 11px; font-size: 0.88rem; }
   .bottom-bar { padding-left: 8px; padding-right: 8px; }
   .pn { gap: 4px; }
+}
+
+/* Phones in landscape (short viewports): picture-book spread, compact cover & bar,
+   two-column page rail that fits above the player bar */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
+  :root { --rail-w: 76px; --bar-h: 60px; }
+  .stage { padding-top: 10px; padding-bottom: calc(var(--bar-h) + 24px + env(safe-area-inset-bottom, 0px)); }
+  .cover { padding: 12px 16px 16px; margin-bottom: 16px; }
+  .cover-logo-wrap, .cover-logo-btn { width: 96px; height: 96px; }
+  .cover-logo-wrap { margin-bottom: 8px; }
+  .cover-flame { width: 128px; height: 90px; }
+  .cover h1 { font-size: 1.45rem; }
+  .cover-toggles { margin-top: 10px; }
+  .page-card {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    padding: 12px;
+    gap: 12px;
+    align-items: start;
+    scroll-margin-top: 8px;
+  }
+  .page-illustration-wrap { max-height: calc(100dvh - var(--bar-h) - 48px); }
+  .page-text { font-size: 1.02rem; line-height: 1.55; }
+  .page-text-wrap { padding: 12px; }
+  .page-play-chip { margin-top: 8px; }
+  .bottom-bar { padding-top: 5px; padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px)); }
+  .play-btn { width: 46px; height: 46px; min-width: 46px; }
+  .music-btn { height: 44px; }
+  .side-rail {
+    top: calc((100dvh - var(--bar-h)) / 2);
+    max-height: calc(100dvh - var(--bar-h) - 20px);
+    border-radius: 22px;
+    padding: 5px;
+  }
+  .side-rail__buttons { display: grid; grid-template-columns: repeat(2, 30px); gap: 4px; }
+  .side-rail-btn { width: 30px; height: 30px; font-size: 0.72rem; }
+  .sticker { width: 124px; height: 124px; }
+  .end-card h2 { font-size: 1.5rem; }
+}
+
+/* Large desktops: use the extra width for bigger illustrations */
+@media (min-width: 1360px) {
+  .stage { max-width: 1160px; }
+  .bottom-bar__inner { max-width: 1040px; }
 }
 
 /* === ACCESSIBILITY, HIGH CONTRAST & PRINT === */
@@ -1105,10 +1389,12 @@ body.page-bg-10 .sky-bg { background: linear-gradient(180deg, #161A54 0%, #0B0E3
 
 @media print {
   body { background: #FFF !important; }
-  .side-rail, .bottom-bar, .skip-link, .starfield, .cloud-sweep,
+  .side-rail, .bottom-bar, .skip-link, .starfield, .cloud-sweep, .cloud-puffs,
   .confetti, .page-play-chip, .cover-toggles, .video-montage, .shelf-pill, .tap-fire-hint {
     display: none !important;
   }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .page-card, .end-card, .page-text-wrap { opacity: 1 !important; transform: none !important; }
   .stage { padding: 0; max-width: 100%; }
   .page-card {
     box-shadow: none !important;
@@ -1135,7 +1421,10 @@ BOOK_JS = r"""
   let curTrack = 0;
   let lastSentIdx = -1;
   let programmaticScrollUntil = 0;
+  let advanceTimer = null;
   const completedSet = new Set();
+  const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
 
   const audio = $('narration');
   const musicAudio = $('music');
@@ -1150,6 +1439,8 @@ BOOK_JS = r"""
   const dots = Array.from(document.querySelectorAll('.side-rail-btn'));
   const starfield = $('starfield');
   const cloudSweep = $('cloud-sweep');
+  const cloudPuffs = $('cloud-puffs');
+  const bottomBar = document.querySelector('.bottom-bar');
   const coverEl = $('cover');
   const coverLogoBtn = $('cover-logo-btn');
   const videoBtn = $('video-btn');
@@ -1190,6 +1481,8 @@ BOOK_JS = r"""
       player_region: 'Controlo de narração',
       nav_group: 'Navegação entre páginas',
       mode_group: 'Modo de leitura',
+      lang_group: 'Idioma',
+      skip: 'Saltar para a história',
     },
     en: {
       read_to_me: 'Read to me',
@@ -1223,6 +1516,8 @@ BOOK_JS = r"""
       player_region: 'Narration controls',
       nav_group: 'Page navigation',
       mode_group: 'Reading mode',
+      lang_group: 'Language',
+      skip: 'Skip to the story',
     },
     de: {
       read_to_me: 'Lies mir vor',
@@ -1256,6 +1551,8 @@ BOOK_JS = r"""
       player_region: 'Vorlesungssteuerung',
       nav_group: 'Seitennavigation',
       mode_group: 'Lesemodus',
+      lang_group: 'Sprache',
+      skip: 'Zur Geschichte springen',
     },
   };
 
@@ -1325,6 +1622,11 @@ BOOK_JS = r"""
       s.style.animationDuration = (2.2 + (i % 4) * 0.6) + 's';
       frag.appendChild(s);
     }
+    for (let k = 0; k < 2; k++) {
+      const shoot = document.createElement('span');
+      shoot.className = 'shooting-star';
+      frag.appendChild(shoot);
+    }
     starfield.appendChild(frag);
   }
 
@@ -1335,6 +1637,7 @@ BOOK_JS = r"""
     document.body.classList.add('page-bg-' + clamped);
     if (starfield) starfield.classList.toggle('visible', clamped >= 8);
     if (cloudSweep) cloudSweep.classList.toggle('visible', clamped >= 5 && clamped <= 7);
+    if (cloudPuffs) cloudPuffs.classList.toggle('visible', clamped <= 5);
   }
 
   function highlightSentence(pageNum, sentIdx) {
@@ -1349,14 +1652,34 @@ BOOK_JS = r"""
   function updateProgressUI(pct, elapsed, duration) {
     const clamped = Math.max(0, Math.min(100, pct));
     if (progressBar) progressBar.style.width = clamped + '%';
-    if (progressWrap) progressWrap.setAttribute('aria-valuenow', String(Math.round(clamped)));
-    if (timeEl) timeEl.textContent = fmtTime(elapsed) + ' / ' + fmtTime(duration);
+    const readout = fmtTime(elapsed) + ' / ' + fmtTime(duration);
+    if (progressWrap) {
+      progressWrap.setAttribute('aria-valuenow', String(Math.round(clamped)));
+      progressWrap.setAttribute('aria-valuetext', readout);
+    }
+    if (timeEl) timeEl.textContent = readout;
   }
 
   function setPlayBtnState(playing) {
+    if (bottomBar) bottomBar.classList.toggle('is-playing', playing);
     if (!playBtn) return;
     playBtn.textContent = playing ? '❚❚' : '▶';
     playBtn.dataset.state = playing ? 'playing' : 'paused';
+  }
+
+  function cancelAutoAdvance() {
+    if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
+  }
+
+  function markInView(el) {
+    if (el && !el.classList.contains('in-view')) el.classList.add('in-view');
+  }
+
+  function playArrive(card) {
+    if (!card || REDUCED_MOTION) return;
+    card.classList.remove('arrive');
+    void card.offsetWidth;
+    card.classList.add('arrive');
   }
 
   function updateActiveIndicators(p) {
@@ -1391,9 +1714,12 @@ BOOK_JS = r"""
     loadPageAudio(p);
     updateProgressUI(0, 0, audio && isFinite(audio.duration) ? audio.duration : 0);
 
-    if (options.scroll !== false && pages[p - 1]) {
+    const card = pages[p - 1];
+    markInView(card);
+    if (options.scroll !== false && card) {
       programmaticScrollUntil = Date.now() + 900;
-      pages[p - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'center' });
+      playArrive(card);
     }
     if (options.autoplay && audio) {
       audio.play().then(() => {
@@ -1405,6 +1731,7 @@ BOOK_JS = r"""
   }
 
   function stopNarration() {
+    cancelAutoAdvance();
     if (audio && !audio.paused) audio.pause();
     setPlayBtnState(false);
   }
@@ -1514,7 +1841,9 @@ BOOK_JS = r"""
       c.style.background = colors[i % colors.length];
       c.style.animationDelay = (Math.random() * 1.4) + 's';
       c.style.animationDuration = (2.1 + Math.random() * 1.6) + 's';
-      c.style.borderRadius = i % 2 === 0 ? '50%' : '3px';
+      c.style.borderRadius = i % 3 === 0 ? '50%' : '3px';
+      if (i % 4 === 1) { c.style.width = '8px'; c.style.height = '16px'; }
+      c.style.setProperty('--drift', Math.round((Math.random() - 0.5) * 140) + 'px');
       container.appendChild(c);
     }
     setTimeout(() => { container.textContent = ''; }, 5000);
@@ -1542,19 +1871,33 @@ BOOK_JS = r"""
       }
     });
 
+    // Keep the play button honest when the OS / headset / another app pauses audio
+    audio.addEventListener('play', () => {
+      setPlayBtnState(true);
+      if (videoFrame && !videoFrame.paused) videoFrame.pause();
+    });
+    audio.addEventListener('pause', () => setPlayBtnState(false));
+
     audio.addEventListener('ended', () => {
       completedSet.add(cur);
       updateActiveIndicators(cur);
       updateProgressUI(100, audio.duration, audio.duration);
       setPlayBtnState(false);
+      cancelAutoAdvance();
 
       if (cur < PAGE_COUNT && mode === 'read-to-me') {
-        setTimeout(() => {
-          goToPage(cur + 1, { scroll: true, autoplay: true });
+        const next = cur + 1;
+        advanceTimer = setTimeout(() => {
+          advanceTimer = null;
+          if (mode === 'read-to-me') goToPage(next, { scroll: true, autoplay: true });
         }, 650);
       } else if (cur === PAGE_COUNT) {
+        markInView(endCard);
         triggerCelebration();
-        if (endCard) endCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (endCard) {
+          programmaticScrollUntil = Date.now() + 900;
+          endCard.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'center' });
+        }
       }
     });
   }
@@ -1564,9 +1907,13 @@ BOOK_JS = r"""
     playBtn.addEventListener('click', () => {
       loadPageAudio(cur);
       if (audio.paused) {
+        cancelAutoAdvance();
         audio.play().then(() => {
           setPlayBtnState(true);
-          if (pages[cur - 1]) pages[cur - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (pages[cur - 1]) {
+            programmaticScrollUntil = Date.now() + 900;
+            pages[cur - 1].scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'center' });
+          }
         }).catch(() => setPlayBtnState(false));
       } else {
         stopNarration();
@@ -1574,12 +1921,38 @@ BOOK_JS = r"""
     });
   }
 
+  // Scrubbable progress slider: tap, drag (touch/mouse/pen) and keyboard (←/→ ±5 s, Home/End)
   if (progressWrap && audio) {
-    progressWrap.addEventListener('click', (e) => {
-      if (!audio.duration) return;
-      const rect = progressWrap.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const track = progressWrap.querySelector('.progress-track') || progressWrap;
+    let scrubbing = false;
+    const seekToClientX = (clientX) => {
+      if (!audio.duration || !isFinite(audio.duration)) return;
+      const rect = track.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       audio.currentTime = ratio * audio.duration;
+      updateProgressUI(ratio * 100, audio.currentTime, audio.duration);
+    };
+    progressWrap.addEventListener('pointerdown', (e) => {
+      scrubbing = true;
+      try { progressWrap.setPointerCapture(e.pointerId); } catch (_) {}
+      seekToClientX(e.clientX);
+    });
+    progressWrap.addEventListener('pointermove', (e) => { if (scrubbing) seekToClientX(e.clientX); });
+    const endScrub = () => { scrubbing = false; };
+    progressWrap.addEventListener('pointerup', endScrub);
+    progressWrap.addEventListener('pointercancel', endScrub);
+    progressWrap.addEventListener('keydown', (e) => {
+      if (!audio.duration || !isFinite(audio.duration)) return;
+      let t = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') t = audio.currentTime + 5;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') t = audio.currentTime - 5;
+      else if (e.key === 'Home') t = 0;
+      else if (e.key === 'End') t = audio.duration - 0.05;
+      if (t === null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      audio.currentTime = Math.max(0, Math.min(audio.duration, t));
+      updateProgressUI((audio.currentTime / audio.duration) * 100, audio.currentTime, audio.duration);
     });
   }
 
@@ -1602,6 +1975,7 @@ BOOK_JS = r"""
   document.querySelectorAll('.mode-btn').forEach((b) => {
     b.addEventListener('click', () => {
       mode = b.dataset.mode;
+      if (mode !== 'read-to-me') cancelAutoAdvance();
       document.querySelectorAll('.mode-btn').forEach((x) => {
         const active = x === b;
         x.classList.toggle('active', active);
@@ -1646,7 +2020,8 @@ BOOK_JS = r"""
         stopNarration();
         videoBtn.textContent = d.hide_video;
         videoFrame.play().catch(() => {});
-        videoFrame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        programmaticScrollUntil = Date.now() + 900;
+        videoFrame.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'center' });
       } else {
         videoFrame.pause();
         videoBtn.textContent = d.watch_video;
@@ -1690,30 +2065,51 @@ BOOK_JS = r"""
     celebrateBtn.addEventListener('click', () => triggerCelebration());
   }
 
-  // Draggable star sticker
+  // Draggable star sticker (outer element moves; inner .sticker-float keeps its idle animation)
   const sticker = $('sticker');
   if (sticker) {
     let dragging = false, ox = 0, oy = 0, dx = 0, dy = 0;
+    const place = (scale) => {
+      sticker.style.transform = `translate(${dx}px, ${dy}px)` + (scale ? ` scale(${scale})` : '');
+    };
     sticker.addEventListener('pointerdown', (e) => {
       dragging = true;
       ox = e.clientX - dx;
       oy = e.clientY - dy;
-      sticker.setPointerCapture(e.pointerId);
+      sticker.classList.add('dragging');
+      try { sticker.setPointerCapture(e.pointerId); } catch (_) {}
+      place(1.1);
     });
     sticker.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       dx = e.clientX - ox;
       dy = e.clientY - oy;
-      sticker.style.transform = `translate(${dx}px, ${dy}px)`;
+      place(1.1);
     });
-    sticker.addEventListener('pointerup', () => { dragging = false; });
-    sticker.addEventListener('pointercancel', () => { dragging = false; });
+    const drop = () => {
+      if (!dragging) return;
+      dragging = false;
+      sticker.classList.remove('dragging');
+      place(0);
+      playSfx('turn');
+    };
+    sticker.addEventListener('pointerup', drop);
+    sticker.addEventListener('pointercancel', drop);
+    // Double-tap / double-click sends the star home
+    sticker.addEventListener('dblclick', () => { dx = 0; dy = 0; place(0); });
   }
 
-  // Keyboard navigation
+  // Keyboard navigation (never hijack keys meant for a focused control)
   document.addEventListener('keydown', (e) => {
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); if (playBtn) playBtn.click(); }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, video, [contenteditable=""], [contenteditable="true"]')) return;
+    const onControl = !!(t && t.closest && t.closest('button, a[href], [role="slider"]'));
+    if (e.key === ' ' || e.key === 'k') {
+      if (onControl && e.key === ' ') return;
+      e.preventDefault();
+      if (playBtn) playBtn.click();
+    }
     else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); stopNarration(); goToPage(cur + 1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stopNarration(); goToPage(cur - 1); }
     else if (e.key === 'Home') { e.preventDefault(); stopNarration(); goToPage(1); }
@@ -1721,34 +2117,44 @@ BOOK_JS = r"""
   });
 
   // Scroll-driven passive page & sky tracking via IntersectionObserver
+  // IntersectionObserver only reports entries that *changed*, so keep the latest ratio of every
+  // watched section and pick the most visible one overall. While narration is playing the
+  // indicators stay on the page being read (scrolling around must not desync cur/prev/next).
+  const vidSec = document.querySelector('.video-montage');
   if ('IntersectionObserver' in window) {
+    const ratios = new Map();
     const obs = new IntersectionObserver((entries) => {
+      for (const entry of entries) ratios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0);
       if (Date.now() < programmaticScrollUntil) return;
-      let best = null;
-      for (const entry of entries) {
-        if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
-          best = entry;
-        }
-      }
-      if (best) {
-        if (best.target.id === 'reward' || best.target.classList.contains('video-montage')) {
-          updateActiveIndicators(PAGE_COUNT);
-          return;
-        }
-        const pNum = parseInt(best.target.dataset.page, 10);
-        if (!isNaN(pNum)) {
-          if (audio && audio.paused) {
-            cur = pNum;
-            loadPageAudio(cur);
-          }
-          updateActiveIndicators(pNum);
-        }
-      }
-    }, { rootMargin: '-25% 0px -45% 0px', threshold: [0.15, 0.35, 0.6] });
+      if (audio && !audio.paused) return;
+      let bestEl = null, bestRatio = 0;
+      ratios.forEach((r, el) => { if (r > bestRatio) { bestRatio = r; bestEl = el; } });
+      if (!bestEl) return;
+      const pNum = (bestEl === endCard || bestEl === vidSec) ? PAGE_COUNT : parseInt(bestEl.dataset.page, 10);
+      if (isNaN(pNum) || pNum === cur) return;
+      cur = pNum;
+      lastSentIdx = -1;
+      loadPageAudio(cur);
+      updateActiveIndicators(cur);
+      highlightSentence(cur, 0);
+    }, { rootMargin: '-25% 0px -45% 0px', threshold: [0, 0.15, 0.35, 0.6] });
     pages.forEach((p) => obs.observe(p));
     if (endCard) obs.observe(endCard);
-    const vidSec = document.querySelector('.video-montage');
     if (vidSec) obs.observe(vidSec);
+
+    // One-shot scroll-reveal entrance animations
+    const revealObs = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          markInView(entry.target);
+          revealObs.unobserve(entry.target);
+        }
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    pages.concat([vidSec, endCard].filter(Boolean)).forEach((el) => revealObs.observe(el));
+    document.documentElement.classList.add('reveal-on');
+  } else {
+    pages.concat([vidSec, endCard].filter(Boolean)).forEach(markInView);
   }
 
   // Initialize
@@ -1804,7 +2210,7 @@ def render_book_html(bundle: dict[str, Any], *, shelf_href: str = "../index.html
         page_cards.append(
             f"""<article class="page-card" id="page-{i}" data-page="{i}" style="--card-bg:{pal['bg']};--card-accent:{pal['accent']};">
   <figure class="page-illustration-wrap" style="margin:0;">
-    <img class="page-illustration-img" src="{img_uri}" alt="Ilustração da página {i}" decoding="async">
+    <img class="page-illustration-img" src="{img_uri}" alt="Ilustração da página {i}" decoding="async" loading="{'eager' if i <= 2 else 'lazy'}">
     <svg class="overlay-light-leak" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="ll-{i}" x1="0" y1="0" x2="1" y2="0">
@@ -1871,11 +2277,13 @@ def render_book_html(bundle: dict[str, Any], *, shelf_href: str = "../index.html
 <meta property="og:type" content="book">
 <meta property="og:locale" content="pt_PT">
 <style>{BOOK_CSS}</style>
+<script>if ('IntersectionObserver' in window) document.documentElement.classList.add('reveal-on');</script>
 </head>
 <body class="page-bg-1">
-<a href="#main" class="skip-link">Saltar para a história</a>
+<a href="#main" class="skip-link" data-i18n="skip">Saltar para a história</a>
 
 <div class="sky-bg" aria-hidden="true"></div>
+<div class="cloud-puffs visible" id="cloud-puffs" aria-hidden="true"><span></span><span></span><span></span></div>
 <div class="starfield" id="starfield" aria-hidden="true"></div>
 <div class="cloud-sweep" id="cloud-sweep" aria-hidden="true"></div>
 
@@ -1935,7 +2343,7 @@ def render_book_html(bundle: dict[str, Any], *, shelf_href: str = "../index.html
         <button class="mode-btn active" type="button" data-mode="read-to-me" data-i18n="read_to_me" aria-pressed="true">Lê-me</button>
         <button class="mode-btn" type="button" data-mode="let-me-read" data-i18n="let_me_read" aria-pressed="false">Eu leio</button>
       </div>
-      <div class="lang-toggle" role="group" aria-label="Idioma">
+      <div class="lang-toggle" role="group" data-i18n-aria="lang_group" aria-label="Idioma">
         {"".join(lang_btns)}
       </div>
     </div>
@@ -1951,6 +2359,7 @@ def render_book_html(bundle: dict[str, Any], *, shelf_href: str = "../index.html
       <p data-i18n="finish_text">Parabéns, pequeno explorador! Arrasta a estrela dourada ou lê a aventura outra vez.</p>
       <div class="sticker-wrap">
         <div class="sticker" id="sticker" role="img" aria-label="Medalha da Estrela" title="Arrasta a estrela!">
+          <div class="sticker-float">
           <svg viewBox="0 0 200 200" width="168" height="168" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <radialGradient id="pfMedalGold" cx="45%" cy="35%" r="60%">
@@ -1971,6 +2380,7 @@ def render_book_html(bundle: dict[str, Any], *, shelf_href: str = "../index.html
             <circle cx="110" cy="96" r="2" fill="#FFF"/>
             <path d="M 88 112 Q 100 122 112 112" stroke="#1A0A1A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
           </svg>
+          </div>
         </div>
       </div>
       <div class="end-card__actions">
@@ -1992,8 +2402,8 @@ def render_book_html(bundle: dict[str, Any], *, shelf_href: str = "../index.html
     </div>
     <div class="audio-bar">
       <button id="play-btn" class="play-btn" type="button" data-state="paused" data-i18n-aria="play_label" aria-label="Tocar ou pausar narração">▶</button>
-      <div class="progress" id="progress-wrap" role="progressbar" data-i18n-aria="progress_label" aria-label="Progresso da narração" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="progress-bar" id="progress-bar"></div>
+      <div class="progress" id="progress-wrap" role="slider" tabindex="0" data-i18n-aria="progress_label" aria-label="Progresso da narração" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00 / 0:00">
+        <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
       </div>
       <span class="time-readout" id="time-readout" aria-live="off">0:00 / 0:00</span>
     </div>
@@ -2088,6 +2498,9 @@ def build_shelf_index(stories_root: Path, output_path: Path | None = None) -> Pa
       color: var(--ink);
       min-height: 100vh;
       padding: clamp(20px, 4vw, 44px) clamp(14px, 3vw, 28px);
+      padding-left: max(clamp(14px, 3vw, 28px), env(safe-area-inset-left, 0px));
+      padding-right: max(clamp(14px, 3vw, 28px), env(safe-area-inset-right, 0px));
+      padding-bottom: calc(clamp(20px, 4vw, 44px) + env(safe-area-inset-bottom, 0px));
     }}
     .container {{ max-width: 980px; margin: 0 auto; }}
     .hero {{ text-align: center; margin-bottom: 32px; }}
@@ -2128,10 +2541,30 @@ def build_shelf_index(stories_root: Path, output_path: Path | None = None) -> Pa
       flex-direction: column;
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }}
-    .story-card:hover, .story-card:focus-visible {{
+    .story-card {{ animation: shelfIn 0.6s cubic-bezier(0.2, 1.25, 0.4, 1) backwards; }}
+    .story-card:nth-child(2) {{ animation-delay: 0.08s; }}
+    .story-card:nth-child(3) {{ animation-delay: 0.16s; }}
+    .story-card:nth-child(n+4) {{ animation-delay: 0.24s; }}
+    .story-card:focus-visible {{
       transform: translateY(-4px);
       box-shadow: 0 12px 0 var(--ink), 0 20px 38px rgba(0,0,0,0.2);
-      outline: none;
+      outline: 4px solid #4D96FF;
+      outline-offset: 4px;
+    }}
+    @media (hover: hover) {{
+      .story-card:hover {{
+        transform: translateY(-4px) rotate(-0.6deg);
+        box-shadow: 0 12px 0 var(--ink), 0 20px 38px rgba(0,0,0,0.2);
+      }}
+      .story-card:hover .story-thumb {{ transform: rotate(-6deg) scale(1.04); }}
+    }}
+    .story-card:active {{ transform: translateY(2px); box-shadow: 0 4px 0 var(--ink); }}
+    @keyframes shelfIn {{
+      from {{ opacity: 0; transform: translateY(24px) scale(0.96); }}
+      to {{ opacity: 1; transform: none; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      *, *::before, *::after {{ animation: none !important; transition: none !important; }}
     }}
     .story-thumb-wrap {{
       position: relative;
@@ -2153,6 +2586,7 @@ def build_shelf_index(stories_root: Path, output_path: Path | None = None) -> Pa
       object-fit: cover;
       display: block;
       box-shadow: 0 4px 0 rgba(26,10,26,0.2);
+      transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
     }}
     .story-badge {{
       position: absolute;

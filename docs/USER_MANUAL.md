@@ -13,7 +13,10 @@ Every Pocket Fables story compiles into a single self-contained HTML file (for e
   - Tap **Estrela's circular portrait** on the cover to make her breathe animated dragon fire!
   - Scroll from Page 1 to Page 10 to watch the sky shift from soft morning dawn to afternoon sun, sunset clouds, and starry midnight.
   - Tap **🎵 Música** in the bottom bar for gentle background music while reading.
-  - At the bottom of the story, watch the embedded **17-second animated Estrela video**, drag the **golden Estrela medal**, and trigger celebratory confetti!
+  - At the bottom of the story, watch the embedded **17-second animated Estrela video**, drag the **golden Estrela medal** (double-tap it to send it home), and trigger celebratory confetti!
+- **Scrub the narration**: Drag along the progress bar to jump within a page's narration; with a keyboard, focus it and use `←` / `→` (±5 s), `Home` and `End`.
+- **Any screen, any orientation**: Phones show one page per card; turning a phone sideways switches to a compact side-by-side picture-book spread; tablets in landscape and computers show the full spread.
+- **Calmer motion**: If the device has *Reduce motion* turned on, all animations (page reveals, clouds, stars, confetti) are switched off automatically.
 - **Print / Save as PDF**: Use your browser's Print menu to print cleanly with one story page per sheet.
 
 ---
