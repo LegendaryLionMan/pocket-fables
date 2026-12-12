@@ -39,3 +39,4 @@ CI (`.github/workflows/ci.yml`) runs the same loop without Playwright (`-m "not 
 | :--- | :--- | :--- |
 | 2026-12-09 | `v1.0.0` release (`43fd686`) | Unit tests, PT-PT audit and security audit passed in CI. |
 | 2026-12-12 | Reader animations & UX fixes (`9b4d5a6`, `a33187d`) | `pytest` 23 passed; 9-viewport probe: 0 overflow, 0 small targets, 0 rail/bar overlap, 0 console errors; 7 QA screenshots; security audit 0 findings. |
+| 2026-12-12 | `v1.1.0` release (boilerplate structure, light-sweep fix, GitHub Pages) | `status`, `doctor`, PT-PT `audit` PASS, `build-all` (44.12 MB), `pytest` all passed, `qa_capture.py` 7 screenshots, `security_audit.py` 0 findings; Pages deploy succeeded on `main`. |

@@ -1,0 +1,12 @@
+# Keep text files LF in every checkout (Windows core.autocrlf would otherwise
+# rewrite them as CRLF and break byte-level checks such as skill parity).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.mp3 binary
+*.wav binary
+*.mp4 binary
+*.ico binary

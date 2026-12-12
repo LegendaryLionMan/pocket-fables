@@ -18,6 +18,7 @@ from tools import security_audit  # noqa: E402
 
 ALLOWED_ROOT_FILES = {
     ".editorconfig",
+    ".gitattributes",
     ".gitignore",
     "AGENTS.md",
     "CHANGELOG.md",
@@ -75,6 +76,7 @@ def test_required_governance_and_harness_files_exist():
         "pyproject.toml",
         "project-status.json",
         ".editorconfig",
+        ".gitattributes",
         ".gitignore",
         ".github/copilot-instructions.md",
         ".github/CONTRIBUTING.md",

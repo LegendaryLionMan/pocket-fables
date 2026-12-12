@@ -18,6 +18,7 @@ This policy keeps repositories organized when multiple humans, AI harnesses (Ant
 ├── LICENSE                         # MIT License
 ├── pyproject.toml                  # Package metadata, CLI scripts & pytest config
 ├── .editorconfig                   # Cross-OS encoding & formatting rules
+├── .gitattributes                  # Forces LF for text files in every checkout
 ├── .gitignore                      # Excludes build, dist, caches, secrets & scratch
 │
 ├── 00. Requirements/               # REQUIREMENTS.md (product brief & stable requirement IDs)

@@ -2,8 +2,8 @@
   "name": "Pocket Fables",
   "slug": "pocket-fables",
   "kind": "project",
-  "stage": "04",
-  "focus": "Reader animations, phone-landscape layout and boilerplate-aligned repository structure ahead of the next release.",
+  "stage": "05",
+  "focus": "v1.1.0 released and live on GitHub Pages; next: real-device QA on iPhone/Android/iPad and new stories.",
   "boilerplate": {
     "repo": "LegendaryLionMan/legendarylionman-webapp-boilerplate",
     "version": "v1.0.1",

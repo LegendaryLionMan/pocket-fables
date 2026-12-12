@@ -8,9 +8,9 @@
     { "label": "Autonomous Offline HTML", "tone": "sky" },
     { "label": "MiniMax M4 + H3-Image + H3", "tone": "pink" },
     { "label": "PT-PT · EN · DE", "tone": "mint" },
-    { "label": "v1.0.0 · MIT", "tone": "gold" }
+    { "label": "v1.1.0 · MIT", "tone": "gold" }
   ],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "device_badge": "★ ESTRELA · 10 PAGES",
   "status_right": "100% OFFLINE · 0 CDNS"
 }

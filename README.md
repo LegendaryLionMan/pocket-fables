@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-FFD93D?style=for-the-badge&logoColor=1A0A1A" alt="Release v1.0.0"></a>
+  <a href="https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/release-v1.1.0-FFD93D?style=for-the-badge&logoColor=1A0A1A" alt="Release v1.1.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4D96FF?style=for-the-badge" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/MiniMax-M4%20%2B%20H3--Image%20%2B%20H3-FF6B9D?style=for-the-badge" alt="MiniMax M4 + H3">
   <img src="https://img.shields.io/badge/format-Autonomous%20Offline%20HTML-6BCB77?style=for-the-badge" alt="Autonomous Offline HTML">
@@ -62,7 +62,7 @@ Gentle motion brings each page to life — the sky cross-fades between pages, cl
 - **Location:** [`stories/2026-06-30_estrela-voou/`](stories/2026-06-30_estrela-voou/)
 - **Languages:** European Portuguese (`PT-PT` audited, 0 PT-BR drift flags), English (`EN`), and German (`DE`) — full text + full per-page narration audio in all 3 languages
 - **Embedded Media:** 10 Pixar/Cartoon Network-style illustrations + cover portrait, 30 narration MP3s, 2 gentle background music tracks, and a 17-second animated Estrela video montage
-- **Autonomous Single-File Output:** Run `python -m pocket_fables.cli build-all` (or download the prebuilt HTML from the [v1.0.0 Release](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.0.0)) to get a **single standalone HTML file (~44 MB)** that opens directly in Safari, Chrome, Edge, or Firefox with **zero internet and zero extra files**.
+- **Autonomous Single-File Output:** Run `python -m pocket_fables.cli build-all` (or download the prebuilt HTML from the [v1.1.0 Release](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.1.0)) to get a **single standalone HTML file (~44 MB)** that opens directly in Safari, Chrome, Edge, or Firefox with **zero internet and zero extra files**.
 
 ---
 
@@ -166,7 +166,7 @@ pocket-fables/
 
 Pocket Fables follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`) via Git tags and [GitHub Releases](https://github.com/LegendaryLionMan/pocket-fables/releases).
 
-- Current release: **[`v1.0.0`](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.0.0)** — see [`CHANGELOG.md`](CHANGELOG.md) for full details.
+- Current release: **[`v1.1.0`](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.1.0)** — see [`CHANGELOG.md`](CHANGELOG.md) for full details.
 - Prebuilt autonomous HTML storybooks (ready to email or open offline on mobile/tablet) are attached directly to GitHub Releases.
 - Every push to `main` rebuilds the shelf and storybooks and publishes them to **[GitHub Pages](https://legendarylionman.github.io/pocket-fables/)** (`.github/workflows/pages.yml`).
 

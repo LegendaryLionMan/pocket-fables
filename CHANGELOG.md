@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v1.1.0] - 2026-12-12
+
 ### Added
 - **Reader animations** (all switched off under `prefers-reduced-motion` and in print): smooth sky cross-fade between pages (registered `@property` colours), drifting daytime clouds (pages 1–5), shooting stars at night, cover entrance + bobbing "Toca na Estrela!" hint, one-shot scroll-reveal of page cards with spinning page badge, popping/wiggling comic bubbles, "arrive" bounce when jumping to a page, highlighter-pen sweep on the active sentence, pulsing play button + striped progress bar while narrating, bobbing music note, END medal spin-in, badge shine, staggered END buttons, swaying confetti, and staggered shelf cards.
 - **Phone landscape layout** (`orientation: landscape` and height ≤ 540px): compact cover, side-by-side spread, and a two-column page rail that sits clear of the player bar.
@@ -38,6 +40,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Skip link and language group label now translate; smooth scrolling honours `prefers-reduced-motion`.
 - An external `pause` (OS, headset) now also cancels a pending read-to-me page turn.
 - CI: `tests/test_story_e2e.py` is skipped via `pytest.importorskip` when Playwright isn't installed, instead of failing test collection.
+- `.gitattributes` pins text files to LF, so Windows checkouts (`core.autocrlf`) no longer break the byte-identical skill-parity check.
 - README banner showed black wedges outside its rounded corners; it is now rendered with a transparent background (`omit_background`).
 - The golden light sweep over the illustrations showed hard-edged pale rectangles and ghosted outlines (an angled SVG gradient clipped by its own box, blended with `mix-blend-mode: screen` over the zooming image). It is now a soft horizontal band that fades to nothing at both edges, uses plain transparency, sweeps only across the page being read and rests off-image between sweeps.
 
