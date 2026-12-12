@@ -7,9 +7,11 @@ name: Release on merge
 # The job bumps the version files and CHANGELOG, opens the pull request "release: vX.Y.Z",
 # merges it once the required checks pass (main is protected), tags the merge and then
 # starts release.yml (GitHub Release + book) and pages.yml (site footer).
-# Pushes made with GITHUB_TOKEN do not trigger workflows, so the release merge cannot
-# start this workflow again; a run that was interrupted after the merge finishes the
-# release (tag + publish) on the next run.
+# Pushes and pull requests made with GITHUB_TOKEN do not trigger workflows: the release
+# merge cannot start this workflow again, and the required checks (ci.yml test-and-audit,
+# pages.yml build) are started on the release branch with workflow_dispatch, which reports
+# them on the branch's head commit. A run interrupted after the merge finishes the release
+# (tag + publish) on the next run.
 
 on:
   push:
@@ -82,28 +84,44 @@ jobs:
             number="$(gh pr view "$branch" --json number --jq .number)"
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
       - name: Merge the release pull request
         if: steps.plan.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ steps.pr.outputs.number }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
         run: |
-          # main is protected: the release is merged when the required checks pass and the
-          # branch is up to date; it is updated when main moves in the meantime.
+          # main is protected (pull request + required checks, branch up to date). A pull
+          # request opened with GITHUB_TOKEN starts no workflows, so the required checks are
+          # started here on the release branch and started again whenever it is updated.
+          run_checks() {
+            gh workflow run ci.yml --ref "$BRANCH"
+            gh workflow run pages.yml --ref "$BRANCH"
+            sleep 30
+          }
+          run_checks
           for attempt in $(seq 1 90); do
-            state="$(gh pr view "$NUMBER" --json state --jq .state)"
-            if [ "$state" = "MERGED" ]; then break; fi
-            if [ "$state" = "CLOSED" ]; then
-              echo "Release pull request #$NUMBER was closed without merging; delete the branch and run the workflow again." >&2
+            status="$(gh pr view "$NUMBER" --json state,mergeStateStatus --jq '.state + " " + .mergeStateStatus')"
+            case "$status" in
+              MERGED*) break ;;
+              CLOSED*) echo "Release pull request #$NUMBER was closed without merging; delete $BRANCH and run the workflow again." >&2; exit 1 ;;
+              *DIRTY*) echo "Release pull request #$NUMBER conflicts with main; resolve it or close it, delete $BRANCH and run the workflow again." >&2; exit 1 ;;
+              *BEHIND*) gh pr update-branch "$NUMBER" && run_checks; continue ;;
+            esac
+            rc=0; checks="$(gh pr checks "$NUMBER" --required 2>&1)" || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              gh pr merge "$NUMBER" --merge --delete-branch && break
+            elif echo "$checks" | grep -qE $'\t(fail|cancel)'; then
+              echo "A required check failed on release pull request #$NUMBER:" >&2
+              echo "$checks" >&2
               exit 1
             fi
-            if gh pr merge "$NUMBER" --merge --delete-branch > merge.log 2>&1; then break; fi
-            gh pr update-branch "$NUMBER" > /dev/null 2>&1 || true
             sleep 20
           done
           if [ "$(gh pr view "$NUMBER" --json state --jq .state)" != "MERGED" ]; then
-            echo "Release pull request #$NUMBER was not merged within 30 minutes:" >&2
-            tail -5 merge.log >&2
+            echo "Release pull request #$NUMBER was not merged within the time limit:" >&2
+            gh pr checks "$NUMBER" --required >&2 || true
             exit 1
           fi
       - name: Tag the release
@@ -122,7 +140,7 @@ jobs:
         if: steps.plan.outputs.version != '' || steps.plan.outputs.pending != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.plan.outputs.version }}
+          VERSION: ${{ steps.plan.outputs.version || steps.plan.outputs.pending }}
         run: |
           gh workflow run release.yml --ref "v$VERSION" --repo "$GITHUB_REPOSITORY"
           gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

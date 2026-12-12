@@ -5,6 +5,8 @@ Releases are automatic: every merged PR publishes a release — fewer than 5 PRs
 | Event | What happens |
 | :--- | :--- |
 | PR merged into `main` | `.github/workflows/auto-release.yml` runs `tools/auto_release.py prepare`: counts the PRs merged since the last `v*` tag, bumps the version (1–4 PRs → patch, 5+ → minor), moves `CHANGELOG.md` `[Unreleased]` into `## [vX.Y.Z] - date` with a **Pull requests** list, rebuilds the shelf footer, checks version parity, opens the pull request `release: vX.Y.Z`, merges it into `main` once the required checks pass (`main` is protected) and tags the merge |
+| Release pull request open | Pull requests opened with `GITHUB_TOKEN` start no workflows, so the job starts `ci.yml` and `pages.yml` on `release/vX.Y.Z` itself (they report the required `test-and-audit` and `build` checks), re-runs them after updating the branch, and stops on a failed check or a conflict |
+| Any PR that changes the version | CI step *Versions are bumped only by the release workflow* fails it — the rule holds whichever harness, LLM or person wrote the PR |
 | Tag created | The same job starts `release.yml` on the tag (GitHub Release with the CHANGELOG notes + `estrela-e-a-cidade-dos-comboios.html`) and `pages.yml` (site with the new footer) |
 | Major release | Only with the owner's approval: **Actions → Release on merge → Run workflow → bump: major** |
 

@@ -116,3 +116,15 @@ def test_banner_does_not_embed_the_version():
 
     branding = json.loads((REPO_ROOT / "tools" / "branding.json").read_text(encoding="utf-8"))
     assert all(branding["version"] not in pill["label"] for pill in branding["pills"])
+
+
+def test_workflows_enforce_the_rule_for_every_harness():
+    ci = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "\n  workflow_dispatch:\n" in ci  # started on release/vX.Y.Z by auto-release.yml
+    assert "- name: Versions are bumped only by the release workflow\n        if: github.event_name == 'pull_request'" in ci
+
+    release = (REPO_ROOT / ".github/workflows/auto-release.yml").read_text(encoding="utf-8")
+    assert 'gh workflow run ci.yml --ref "$BRANCH"' in release
+    assert 'gh workflow run pages.yml --ref "$BRANCH"' in release
+    assert "steps.plan.outputs.version || steps.plan.outputs.pending" in release
+    assert "git push origin HEAD:main" not in release  # main is protected: releases go through a PR
