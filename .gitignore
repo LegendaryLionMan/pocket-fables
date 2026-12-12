@@ -43,6 +43,9 @@ stories/*/book.html
 # Node / optional tooling
 node_modules/
 
+# Local AI harness config (e.g. Claude Code launch.json)
+.claude/
+
 # OS & editor files
 .DS_Store
 Thumbs.db

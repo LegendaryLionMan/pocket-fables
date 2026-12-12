@@ -39,3 +39,4 @@ Follow these non-negotiable UI/UX rules whenever editing `src/pocket_fables/buil
 - **Progress Slider**: `#progress-wrap` is `role="slider"` + `tabindex="0"` with pointer drag-scrub and `←/→/Home/End`; its keydown must `stopPropagation()` so the page-turn shortcuts don't fire.
 - **Auto-Advance**: store the read-to-me page-turn timeout and clear it in `stopNarration()` and on mode change.
 - **Chrome for Android Reading Mode & A11y**: Preserve `<meta name="theme-color">`, `<meta name="color-scheme" content="light">`, semantic landmarks, `aria-pressed`/`aria-current`/`aria-valuenow`, keyboard shortcuts (`Space`, `←/→`, `Home`, `End`), `prefers-reduced-motion`, `prefers-contrast: more`, and `@media print`.
+- **Illustration overlays**: keep `.overlay-light-leak` a soft horizontal gradient with transparent edges and no `mix-blend-mode` (it ghosts over the zooming image in Chromium); animate it only on the current page.

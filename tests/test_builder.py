@@ -57,6 +57,13 @@ def test_synthetic_story_builds_completely_offline_and_deduplicated(tmp_path: Pa
     assert ">??</button>" not in html
     # Audio is NOT duplicated in article data-audio attributes
     assert "data-audio=" not in html
+    # Illustration light sweep: a soft CSS band, never a hard-edged SVG rect,
+    # and no mix-blend-mode (Chromium blends it against a shifted, zooming img).
+    assert '<span class="overlay-light-leak" aria-hidden="true"></span>' in html
+    assert '<svg class="overlay-light-leak"' not in html
+    leak_css = html.split(".overlay-light-leak {", 1)[1].split("}", 1)[0]
+    assert "mix-blend-mode:" not in leak_css
+    assert "linear-gradient(90deg" in leak_css
 
     shelf = build_shelf_index(tmp_path)
     shelf_html = shelf.read_text(encoding="utf-8")

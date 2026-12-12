@@ -32,6 +32,7 @@ ALLOWED_ROOT_FILES = {
 
 ALLOWED_ROOT_DIRS = {
     ".agents",
+    ".claude",  # local Claude Code config (launch.json), gitignored
     ".git",
     ".github",
     ".pytest_cache",
@@ -81,6 +82,7 @@ def test_required_governance_and_harness_files_exist():
         ".github/ISSUE_TEMPLATE/bug_report.md",
         ".github/ISSUE_TEMPLATE/feature_request.md",
         ".github/workflows/ci.yml",
+        ".github/workflows/pages.yml",
         "00. Requirements/REQUIREMENTS.md",
         "01. Planning/PLAN.md",
         "01. Planning/IDEAS.md",

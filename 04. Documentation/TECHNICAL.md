@@ -65,6 +65,7 @@ All motion is CSS-driven and disappears under `prefers-reduced-motion: reduce` (
 - **Singleton ambient layers**: `.cloud-puffs` (pages 1–5), `.cloud-sweep` (5–7) and `.starfield` (8–10, with 2 `.shooting-star`s) are created once and toggled with `.visible`.
 - **Scroll reveal**: a `<head>` script adds `html.reveal-on` only when `IntersectionObserver` exists; under `prefers-reduced-motion: no-preference`, `.page-card` / `.video-montage` / `.end-card` without `.in-view` start hidden and a one-shot observer adds `.in-view`. `goToPage()` marks its target in view immediately and plays `.arrive`.
 - **Sticker drag**: `#sticker` carries the inline drag `transform`; the inner `.sticker-float` carries the idle float/spin-in animation, so the animation never overrides the drag.
+- **Illustration light sweep**: `.overlay-light-leak` is a `<span>` with a horizontal (`90deg`) gradient that is fully transparent at both edges, animated only on `.page-card.is-current` and resting off-image between sweeps. Do not add `mix-blend-mode` to it: over the `gentleZoom` image Chromium blends against a shifted backdrop and shows seams and ghost outlines. Angled gradients also leave a hard edge where the box is clipped.
 - Use `animation-fill-mode: backwards` (not `both`) on elements that also have hover/active transforms, or the finished animation will pin `transform` and block them.
 
 ## 3c. Responsive Breakpoints

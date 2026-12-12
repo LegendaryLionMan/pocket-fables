@@ -798,19 +798,33 @@ body.page-bg-10 { --sky-a: #161A54; --sky-b: #0B0E38; --sky-c: #050724; }
   100% { transform: scale(1.06); }
 }
 
+/* Soft golden light sweep across the illustration of the page being read.
+   The band fades to fully transparent at both edges (no hard seams) and
+   rests off-image between sweeps; the wrap's overflow:hidden clips it. */
 .overlay-light-leak {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 55%;
   pointer-events: none;
-  mix-blend-mode: screen;
-  opacity: 0.4;
-  animation: lightLeak 11s ease-in-out infinite;
+  /* Plain alpha blending on purpose: a blend mode over the zooming <img>
+     makes Chromium blend against a shifted backdrop (visible seams/ghosting). */
+  background: linear-gradient(90deg,
+    rgba(255, 248, 215, 0) 0%,
+    rgba(255, 244, 200, 0.10) 30%,
+    rgba(255, 250, 225, 0.26) 50%,
+    rgba(255, 244, 200, 0.10) 70%,
+    rgba(255, 248, 215, 0) 100%);
+  transform: translateX(-105%);
+  z-index: 1;
+}
+.page-card.is-current .overlay-light-leak {
+  animation: lightLeak 9s ease-in-out 1.2s infinite;
 }
 @keyframes lightLeak {
-  0%, 100% { transform: translateX(-60%); opacity: 0.15; }
-  50% { transform: translateX(60%); opacity: 0.45; }
+  0% { transform: translateX(-105%); }
+  45%, 100% { transform: translateX(190%); }
 }
 
 .page-num-badge {
@@ -1389,7 +1403,7 @@ body.page-bg-10 { --sky-a: #161A54; --sky-b: #0B0E38; --sky-c: #050724; }
 
 @media print {
   body { background: #FFF !important; }
-  .side-rail, .bottom-bar, .skip-link, .starfield, .cloud-sweep, .cloud-puffs,
+  .side-rail, .bottom-bar, .skip-link, .starfield, .cloud-sweep, .cloud-puffs, .overlay-light-leak,
   .confetti, .page-play-chip, .cover-toggles, .video-montage, .shelf-pill, .tap-fire-hint {
     display: none !important;
   }
@@ -2213,16 +2227,7 @@ def render_book_html(bundle: dict[str, Any], *, shelf_href: str = "../index.html
             f"""<article class="page-card" id="page-{i}" data-page="{i}" style="--card-bg:{pal['bg']};--card-accent:{pal['accent']};">
   <figure class="page-illustration-wrap" style="margin:0;">
     <img class="page-illustration-img" src="{img_uri}" alt="Ilustração da página {i}" decoding="async" loading="{'eager' if i <= 2 else 'lazy'}">
-    <svg class="overlay-light-leak" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="ll-{i}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#FFFCE0" stop-opacity="0"/>
-          <stop offset="50%" stop-color="#FFD93D" stop-opacity="0.5"/>
-          <stop offset="100%" stop-color="#FFFCE0" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <rect x="-40" y="0" width="180" height="100" fill="url(#ll-{i})"/>
-    </svg>
+    <span class="overlay-light-leak" aria-hidden="true"></span>
     <span class="page-num-badge" data-i18n-aria="page_num" data-page-num="{i}" aria-label="Página {i} de {page_count}">{i}</span>
     <span class="comic-bubble" aria-hidden="true">{bubble_text}</span>
   </figure>
