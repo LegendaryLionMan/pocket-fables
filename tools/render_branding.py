@@ -1,17 +1,25 @@
-"""tools/render_branding.py — Generate signature Casio/Sonic-style docs/header-banner.png (1120x360).
+"""tools/render_branding.py — Render ``04. Documentation/header-banner.png`` (1120x360 @ 2x).
 
 Renders a crisp, deterministic midnight-storybook hero banner with Estrela's
-artwork framed in a glowing tablet/mobile storybook preview using headless Chromium.
+artwork framed in a glowing tablet storybook preview using headless Chromium.
+Texts, pills and the version come from ``tools/branding.json``.
+
+The page background is transparent and the screenshot keeps the alpha channel,
+so the area outside the banner's rounded corners stays see-through on GitHub's
+light and dark themes (no dark corner wedges).
 """
 from __future__ import annotations
 
+import argparse
 import base64
+import html
+import json
 from pathlib import Path
-
-from playwright.sync_api import sync_playwright
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_PATH = ROOT / "docs" / "header-banner.png"
+DEFAULT_CONFIG_PATH = ROOT / "tools" / "branding.json"
+DEFAULT_OUT_PATH = ROOT / "04. Documentation" / "header-banner.png"
 LOGO_PATH = ROOT / "stories" / "2026-06-30_estrela-voou" / "images" / "logo.jpg"
 PAGE10_PATH = ROOT / "stories" / "2026-06-30_estrela-voou" / "images" / "p10.jpg"
 
@@ -20,9 +28,17 @@ def _b64_jpg(path: Path) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
 
 
-def _build_html() -> str:
+def load_branding_config(config_path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
+    return json.loads(Path(config_path).read_text(encoding="utf-8"))
+
+
+def build_banner_html(cfg: dict[str, Any]) -> str:
     logo_uri = _b64_jpg(LOGO_PATH)
     scene_uri = _b64_jpg(PAGE10_PATH)
+    esc = html.escape
+    pills = "\n        ".join(
+        f'<span class="pill {esc(p["tone"])}">{esc(p["label"])}</span>' for p in cfg["pills"]
+    )
 
     return f"""<!doctype html>
 <html lang="en">
@@ -34,7 +50,8 @@ def _build_html() -> str:
     width: 1120px;
     height: 360px;
     overflow: hidden;
-    background: #070b16;
+    /* Transparent page: only the rounded .banner card is painted. */
+    background: transparent;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     color: #f8fafc;
   }}
@@ -252,25 +269,19 @@ def _build_html() -> str:
   <div class="banner">
     <div class="stars"></div>
     <div class="left">
-      <div class="eyebrow">MOBILE &amp; TABLET STORYBOOK STUDIO · MINIMAX M4 + H3</div>
-      <div class="title"><span class="white">POCKET</span> <span class="gold">FABLES</span></div>
-      <div class="subtitle">Offline-First Illustrated &amp; Narrated Kids' Stories</div>
-      <div class="desc">
-        Generate PT-PT, EN &amp; DE children's storybooks with consistent H3 illustrations,
-        Speech 2.8 HD read-along sync, animated video &amp; single-file autonomous HTML.
-      </div>
+      <div class="eyebrow">{esc(cfg["eyebrow"])}</div>
+      <div class="title"><span class="white">{esc(cfg["title_white"])}</span> <span class="gold">{esc(cfg["title_gold"])}</span></div>
+      <div class="subtitle">{esc(cfg["subtitle"])}</div>
+      <div class="desc">{esc(cfg["description"])}</div>
       <div class="pills">
-        <span class="pill sky">Autonomous Offline HTML</span>
-        <span class="pill pink">MiniMax M4 + H3-Image + H3</span>
-        <span class="pill mint">PT-PT · EN · DE</span>
-        <span class="pill gold">v1.0.0 · MIT</span>
+        {pills}
       </div>
     </div>
     <div class="right">
       <div class="tablet">
         <div class="tablet-top">
-          <span class="live">★ ESTRELA · 10 PAGES</span>
-          <span>100% OFFLINE · 0 CDNS</span>
+          <span class="live">{esc(cfg["device_badge"])}</span>
+          <span>{esc(cfg["status_right"])}</span>
         </div>
         <div class="tablet-spread">
           <img class="scene" src="{scene_uri}" alt="Estrela flying under starry night">
@@ -292,17 +303,34 @@ def _build_html() -> str:
 """
 
 
-def main() -> int:
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    html_content = _build_html()
+def render_banner(
+    *,
+    config_path: Path = DEFAULT_CONFIG_PATH,
+    out_path: Path = DEFAULT_OUT_PATH,
+) -> Path:
+    from playwright.sync_api import sync_playwright
+
+    cfg = load_branding_config(config_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    html_content = build_banner_html(cfg)
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1120, "height": 360}, device_scale_factor=2)
         page.set_content(html_content, wait_until="load")
         page.wait_for_timeout(150)
-        page.screenshot(path=str(OUT_PATH))
+        # omit_background keeps the PNG alpha channel outside the rounded corners.
+        page.screenshot(path=str(out_path), omit_background=True)
         browser.close()
-    print(f"Rendered {OUT_PATH} ({OUT_PATH.stat().st_size:,} bytes)")
+    return out_path
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Render 1120x360 @ 2x 04. Documentation/header-banner.png")
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG_PATH)
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT_PATH)
+    args = parser.parse_args(argv)
+    out = render_banner(config_path=args.config, out_path=args.out)
+    print(f"Rendered {out} ({out.stat().st_size:,} bytes)")
     return 0
 
 

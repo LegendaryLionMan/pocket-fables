@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/header-banner.png" alt="Pocket Fables — Offline-First Illustrated & Narrated Kids' Stories" width="100%">
+  <img src="04.%20Documentation/header-banner.png" alt="Pocket Fables — Offline-First Illustrated & Narrated Kids' Stories" width="100%">
 </p>
 
 <h1 align="center">📚 Pocket Fables</h1>
@@ -95,7 +95,7 @@ python tools/security_audit.py
 <details>
 <summary><strong>1. Architecture, Repository Layout &amp; AI Agent Skills</strong></summary>
 
-See [`AGENTS.md`](AGENTS.md), [`docs/TECHNICAL.md`](docs/TECHNICAL.md), and [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) for complete invariants and usage guides.
+See [`AGENTS.md`](AGENTS.md), [`04. Documentation/TECHNICAL.md`](04.%20Documentation/TECHNICAL.md), and [`04. Documentation/USER_MANUAL.md`](04.%20Documentation/USER_MANUAL.md) for complete invariants and usage guides.
 
 | Layer | Files | Purpose |
 | :--- | :--- | :--- |
@@ -103,10 +103,30 @@ See [`AGENTS.md`](AGENTS.md), [`docs/TECHNICAL.md`](docs/TECHNICAL.md), and [`do
 | **Autonomous Builder** | [`src/pocket_fables/builder.py`](src/pocket_fables/builder.py) | Deduplicated base64 single-file HTML storybook & story shelf generator with mobile/tablet UX & Chrome Reading Mode |
 | **PT-PT Narration** | [`src/pocket_fables/narrate.py`](src/pocket_fables/narrate.py) | Direct MiniMax `t2a_v2` HTTPS client preserving `voice_modify.intensity=-1` and European Portuguese accent prefixing |
 | **PT-PT Lockdown** | [`src/pocket_fables/audit.py`](src/pocket_fables/audit.py) | Unicode-safe PT-BR drift & stray CJK character detector |
-| **CLI & Paths** | [`src/pocket_fables/cli.py`](src/pocket_fables/cli.py), [`paths.py`](src/pocket_fables/paths.py) | Portable path resolution + `doctor`, `models`, `audit`, `build`, `build-all`, `narrate` commands |
+| **CLI & Paths** | [`src/pocket_fables/cli.py`](src/pocket_fables/cli.py), [`paths.py`](src/pocket_fables/paths.py) | Portable path resolution + `status`, `doctor`, `models`, `audit`, `build`, `build-all`, `narrate` commands |
 | **QA & Security** | [`tools/qa_capture.py`](tools/qa_capture.py), [`tools/security_audit.py`](tools/security_audit.py) | Multi-viewport Playwright visual QA + secret/hardcoded-path scanner |
+| **Branding** | [`tools/render_branding.py`](tools/render_branding.py), [`tools/branding.json`](tools/branding.json) | Renders the transparent-corner `1120×360 @ 2x` README banner |
 
-#### Included Agent Skills (`.github/skills/`)
+#### Repository Layout
+
+The repository follows the [`legendarylionman-webapp-boilerplate`](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) `00`–`05` lifecycle structure (lineage recorded in [`project-status.json`](project-status.json); run `python -m pocket_fables.cli status`):
+
+```text
+pocket-fables/
+├── 00. Requirements/      # REQUIREMENTS.md — product brief & stable requirement IDs
+├── 01. Planning/          # PLAN.md (milestones & decisions), IDEAS.md
+├── 02. Implementation/    # README.md (source map), MODULES.md
+├── 03. Testing/           # TESTING.md (evidence matrix), BUG_REPORT.md
+├── 04. Documentation/     # TECHNICAL.md, USER_MANUAL.md, STRUCTURE-POLICY.md, HARNESS-RULES.md, SKILLS.md, header-banner.png
+├── 05. Go-Live/           # RELEASE.md — SemVer release checklist
+├── src/pocket_fables/     # Python package (cli, builder, mmx, narrate, audit, paths, styles/)
+├── stories/               # Story sources + generated index.html shelf
+├── tests/  tools/  qa_screenshots/
+├── .agents/skills/        # Agent skills (byte-identical mirror of .github/skills/)
+└── .github/               # CI, PR & issue templates, copilot-instructions.md, skills/
+```
+
+#### Included Agent Skills (`.agents/skills/` ≡ `.github/skills/`)
 
 - [MiniMax `mmx` Multimodality (`M4` / `H3`)](.github/skills/pocket-fables-mmx/SKILL.md)
 - [End-to-End Story Generation Pipeline](.github/skills/pocket-fables-story-pipeline/SKILL.md)

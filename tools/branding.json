@@ -1,0 +1,16 @@
+{
+  "eyebrow": "MOBILE & TABLET STORYBOOK STUDIO · MINIMAX M4 + H3",
+  "title_white": "POCKET",
+  "title_gold": "FABLES",
+  "subtitle": "Offline-First Illustrated & Narrated Kids' Stories",
+  "description": "Generate PT-PT, EN & DE children's storybooks with consistent H3 illustrations, Speech 2.8 HD read-along sync, animated video & single-file autonomous HTML.",
+  "pills": [
+    { "label": "Autonomous Offline HTML", "tone": "sky" },
+    { "label": "MiniMax M4 + H3-Image + H3", "tone": "pink" },
+    { "label": "PT-PT · EN · DE", "tone": "mint" },
+    { "label": "v1.0.0 · MIT", "tone": "gold" }
+  ],
+  "version": "1.0.0",
+  "device_badge": "★ ESTRELA · 10 PAGES",
+  "status_right": "100% OFFLINE · 0 CDNS"
+}

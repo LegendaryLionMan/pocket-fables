@@ -16,7 +16,7 @@ Pocket Fables is a **local-first children's storybook generator** producing stat
 
 ## Secret-Handling Rules
 
-1. **Never commit secrets or personal paths.** API keys, tokens, `.env*`, `*.key`, and hardcoded local profile paths (`C:\Users\...`) must never appear in tracked files.
+1. **Never commit secrets or personal paths.** API keys, tokens, `.env*`, `*.key`, and hardcoded local profile paths (`C:\Users\<user>\...`) must never appear in tracked files.
 2. **Use user-local CLI credentials.** MiniMax `mmx` stores credentials in `~/.mmx/config.json` (outside the repository), and `pocket-fables doctor` masks key previews.
 3. **Offline-safe generated HTML.** Built `book.html` files embed all media inline and make zero third-party network calls.
 

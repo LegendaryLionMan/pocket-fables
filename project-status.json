@@ -1,0 +1,38 @@
+{
+  "name": "Pocket Fables",
+  "slug": "pocket-fables",
+  "kind": "project",
+  "stage": "04",
+  "focus": "Reader animations, phone-landscape layout and boilerplate-aligned repository structure ahead of the next release.",
+  "boilerplate": {
+    "repo": "LegendaryLionMan/legendarylionman-webapp-boilerplate",
+    "version": "v1.0.1",
+    "revision": "41748f34c5f2808ef0adef1a2ea9261228159e4d",
+    "synced_at": "2026-12-12"
+  },
+  "github": {
+    "repository": "LegendaryLionMan/pocket-fables",
+    "description": "Interactive, offline-capable multilingual children's storybook studio for mobile & tablets powered by MiniMax mmx (M4, H3-Image, H3 Video, Speech 2.8 HD)",
+    "topics": [
+      "storybook",
+      "children-books",
+      "kids",
+      "bedtime-stories",
+      "interactive-storytelling",
+      "text-to-speech",
+      "multilingual",
+      "portuguese",
+      "minimax",
+      "generative-ai",
+      "multimodal",
+      "python",
+      "playwright",
+      "offline-first",
+      "single-file",
+      "responsive-design",
+      "mobile-first",
+      "zero-build",
+      "accessibility"
+    ]
+  }
+}

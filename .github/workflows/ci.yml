@@ -18,7 +18,11 @@ jobs:
         run: |
           pip install -e .
           pip install pytest
-      - name: Run unit tests
+      - name: Show lifecycle status & pinned models
+        run: |
+          python -m pocket_fables.cli status
+          python -m pocket_fables.cli models
+      - name: Run unit & project hygiene tests
         run: pytest tests/ -q -m "not browser"
       - name: Audit PT-PT narratives
         run: python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json

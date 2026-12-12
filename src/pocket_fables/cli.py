@@ -11,7 +11,35 @@ from .audit import audit_narrative
 from .builder import build_shelf_index, build_story_book
 from .mmx import LATEST_MODELS, mmx_doctor
 from .narrate import synthesize_one
-from .paths import STORIES_DIR, list_story_dirs
+from .paths import PROJECT_STATUS_PATH, STORIES_DIR, list_story_dirs
+
+
+STAGE_NAMES = {
+    "00": "Requirements",
+    "01": "Planning",
+    "02": "Implementation",
+    "03": "Testing",
+    "04": "Documentation",
+    "05": "Go-Live",
+}
+
+
+def cmd_status(_args: argparse.Namespace) -> int:
+    if not PROJECT_STATUS_PATH.is_file():
+        print(f"project-status.json not found at {PROJECT_STATUS_PATH}", file=sys.stderr)
+        return 1
+    status = json.loads(PROJECT_STATUS_PATH.read_text(encoding="utf-8"))
+    stage = str(status.get("stage", "??"))
+    payload = {
+        "name": status.get("name"),
+        "version": __version__,
+        "stage": f"{stage}. {STAGE_NAMES.get(stage, 'Unknown')}",
+        "focus": status.get("focus"),
+        "stories": [p.name for p in list_story_dirs()],
+        "boilerplate": status.get("boilerplate"),
+    }
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    return 0
 
 
 def cmd_doctor(_args: argparse.Namespace) -> int:
@@ -83,6 +111,9 @@ def build_parser() -> argparse.ArgumentParser:
         description="Pocket Fables — Multimodal kids' storybook generator & autonomous HTML builder",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_sta = sub.add_parser("status", help="Show lifecycle stage (00-05), focus & stories from project-status.json")
+    p_sta.set_defaults(func=cmd_status)
 
     p_doc = sub.add_parser("doctor", help="Check mmx 1.0.31+, auth, quota, and latest models")
     p_doc.set_defaults(func=cmd_doctor)

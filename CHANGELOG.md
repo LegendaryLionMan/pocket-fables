@@ -13,6 +13,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Progress bar is now a real slider: drag to scrub on touch/mouse/pen, `←/→` seek ±5 s, `Home/End`, with a 44px-tall hit area.
 - Double-tap the golden star sticker to send it home.
 - E2E tests for phone landscape (844×390) and 1920×1080, 44px tap targets, rail/bar overlap, sticker drag, keyboard slider, auto-advance cancel, and reduced-motion/print visibility; QA capture adds `07_phone_landscape.png`.
+- **Boilerplate-aligned repository structure** (from `LegendaryLionMan/legendarylionman-webapp-boilerplate` v1.0.1): `00. Requirements/`, `01. Planning/`, `02. Implementation/`, `03. Testing/`, `04. Documentation/` (STRUCTURE-POLICY, HARNESS-RULES, SKILLS), `05. Go-Live/`; `project-status.json` with stage, focus, boilerplate lineage and GitHub topics; `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` pointers; `.agents/skills/` byte-identical mirror; PR and issue templates; `.editorconfig`.
+- `pocket-fables status` command (lifecycle stage, focus, stories, boilerplate lineage).
+- `tests/test_project_hygiene.py`: root allowlist, required governance files, `project-status.json` schema, skill parity, version parity, no stale `docs/` links, transparent banner corners, clean security audit.
+- `tools/branding.json` drives the README banner texts, pills and version.
+- GitHub repository topics.
+
+### Changed
+- `docs/` moved to `04. Documentation/`.
+- `tools/security_audit.py` adopts the boilerplate's generic scanner (no personal username in the pattern; also catches macOS/Linux home paths, more token formats and credentialed DB URIs).
+- CI also runs `status` and `models`; `.gitignore` follows the boilerplate (raw MiniMax dumps go in `.tmp/`).
 
 ### Fixed
 - Dragging the END-card star did nothing (its float animation overrode the drag transform).
@@ -26,6 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Skip link and language group label now translate; smooth scrolling honours `prefers-reduced-motion`.
 - An external `pause` (OS, headset) now also cancels a pending read-to-me page turn.
 - CI: `tests/test_story_e2e.py` is skipped via `pytest.importorskip` when Playwright isn't installed, instead of failing test collection.
+- README banner showed black wedges outside its rounded corners; it is now rendered with a transparent background (`omit_background`).
 
 ## [v1.0.0] - 2026-12-09
 

@@ -12,6 +12,8 @@ STORIES_DIR = Path(os.environ.get("POCKET_FABLES_STORIES_DIR") or (REPO_ROOT / "
 DIST_DIR = Path(os.environ.get("POCKET_FABLES_DIST_DIR") or (REPO_ROOT / "dist"))
 STYLES_DIR = PACKAGE_DIR / "styles"
 QA_SCREENSHOTS_DIR = REPO_ROOT / "qa_screenshots"
+DOCS_DIR = REPO_ROOT / "04. Documentation"
+PROJECT_STATUS_PATH = REPO_ROOT / "project-status.json"
 
 
 def list_story_dirs(stories_root: Path | None = None) -> list[Path]:
