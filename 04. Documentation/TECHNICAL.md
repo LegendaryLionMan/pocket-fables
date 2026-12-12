@@ -46,6 +46,20 @@ For the 10-page trilingual *Estrela* story (including 30 narration MP3s, 2 full 
 
 ---
 
+## 2b. Installable Site (PWA) on GitHub Pages
+
+`python -m pocket_fables.cli build-site --out <dir>` (used by `.github/workflows/pages.yml`) assembles the published site and is the **only** place PWA pieces are added, so the downloadable `book.html` stays a standalone file:
+
+| File | Purpose |
+| :--- | :--- |
+| `index.html` | Shelf + `<link rel="manifest">`, Apple touch icon and the service-worker registration (injected at `<!-- PWA-HEAD -->` / `<!-- PWA-BODY -->`) |
+| `<slug>/book.html` | Each book with the same tags, pointing to `../manifest.webmanifest` and registering `../sw.js` with scope `../` |
+| `manifest.webmanifest` | `display: standalone`, relative `start_url`/`scope` (`./`) for the `/pocket-fables/` sub-path, `orientation: any`, theme `#FFD93D`, 192/512 "any" + 512 maskable icons |
+| `icons/` | Rendered by `tools/render_icons.py` from Estrela's logo into `src/pocket_fables/pwa/` (round "any" icons with transparent corners; full-bleed maskable and Apple icons with the medallion inside the 80% safe zone) |
+| `sw.js` | From `src/pocket_fables/pwa/sw.js`: precaches the shelf, manifest and icons; books are cached on first open; pages network-first (new deploys arrive at once) with cache fallback; icons cache-first. Cache name `pocket-fables-v<version>` (old caches deleted on activate) |
+
+Every page (download and site) carries an inline data-URI favicon from `pwa/favicon-64.png`. `python -m pocket_fables.cli export --out <dir>` writes each story as `<meta.json download_name>` for GitHub Releases (`.github/workflows/release.yml`).
+
 ## 3. Interactive Runtime & Bug Fixes (v1.0.0)
 
 Key architectural guarantees in `BOOK_JS`:

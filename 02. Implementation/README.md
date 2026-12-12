@@ -20,6 +20,8 @@ $env:PYTHONPATH = "src"
 python -m pocket_fables.cli status        # Lifecycle stage & focus from project-status.json
 python -m pocket_fables.cli doctor        # mmx 1.0.31+, auth, quota & pinned models
 python -m pocket_fables.cli build-all     # Build every book.html + stories/index.html
+python -m pocket_fables.cli build-site    # Installable GitHub Pages site in dist/site
+python -m pocket_fables.cli export        # Shareable books named for release download in dist/
 ```
 
 See [`MODULES.md`](MODULES.md) for module boundaries and [`04. Documentation/TECHNICAL.md`](../04.%20Documentation/TECHNICAL.md) for the architecture.

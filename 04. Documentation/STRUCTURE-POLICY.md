@@ -33,12 +33,13 @@ This policy keeps repositories organized when multiple humans, AI harnesses (Ant
 │   ├── copilot-instructions.md     # Thin pointer -> AGENTS.md (GitHub Copilot)
 │   ├── skills/<name>/SKILL.md      # Byte-identical mirror of .agents/skills/
 │   ├── workflows/ci.yml            # Automated CI (pytest + PT-PT audit + security_audit)
-│   ├── workflows/pages.yml         # Builds book.html + shelf and publishes to GitHub Pages from main
+│   ├── workflows/pages.yml         # Builds the installable site (build-site) and publishes to GitHub Pages from main
+│   ├── workflows/release.yml       # Tag vX.Y.Z → GitHub Release with CHANGELOG notes + exported books
 │   ├── CONTRIBUTING.md             # Contributor setup & PR checks
 │   ├── PULL_REQUEST_TEMPLATE.md    # PR verification checklist
 │   └── ISSUE_TEMPLATE/             # Structured bug & feature templates
 │
-├── src/pocket_fables/              # Production Python code (cli, builder reader, mmx, narrate, audit, paths, styles/)
+├── src/pocket_fables/              # Production Python code (cli, builder reader, site PWA build, mmx, narrate, audit, paths, styles/, pwa/)
 ├── stories/                        # Canonical story sources (<date>_<slug>/narrative*.json, meta.json, media) + index.html shelf
 ├── tools/                          # Repo automation (branding, qa_capture, security_audit)
 ├── tests/                          # Automated pytest unit, hygiene & Playwright E2E suite

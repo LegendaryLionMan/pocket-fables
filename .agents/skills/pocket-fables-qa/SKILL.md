@@ -13,6 +13,7 @@ $env:PYTHONPATH = "src"
 python -m pocket_fables.cli doctor
 python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
 python -m pocket_fables.cli build-all
+python -m pocket_fables.cli build-site    # installable PWA site in dist/site
 python -m pytest tests/ -q
 python tools/qa_capture.py
 python tools/security_audit.py
