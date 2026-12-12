@@ -3,7 +3,7 @@
   "slug": "pocket-fables",
   "kind": "project",
   "stage": "05",
-  "focus": "v1.1.0 released and live on GitHub Pages; next: real-device QA on iPhone/Android/iPad and new stories.",
+  "focus": "v1.1.1 released: the GitHub Pages site installs as an app (PWA) and releases publish on tag push; next: real-device install QA on Android/iPhone/iPad and new stories.",
   "boilerplate": {
     "repo": "LegendaryLionMan/legendarylionman-webapp-boilerplate",
     "version": "v1.0.1",

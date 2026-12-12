@@ -7,6 +7,7 @@
 | **Foundation (`v1.0.0`)** | MiniMax M4 / H3 pipeline, PT-PT audit, autonomous single-file reader, flagship story *A Estrela e a Cidade dos Comboios*, shelf index, CI and QA captures. |
 | **Reader polish (`v1.1.0`)** | Scroll-reveal and sky cross-fade animations, phone-landscape layout, keyboard-seekable progress slider, cancellable auto-advance, draggable sticker and 10 UX fixes. |
 | **Boilerplate alignment & GitHub Pages (`v1.1.0`)** | Adopt the `legendarylionman-webapp-boilerplate` `00`–`05` lifecycle layout, harness pointer files, mirrored `.agents/skills/`, PR/issue templates, `project-status.json` and hygiene tests. |
+| **Installable app & automatic releases (`v1.1.1`)** | GitHub Pages site as a PWA (manifest, Estrela icons, offline service worker) added only by `build-site`; tag-triggered release workflow with CHANGELOG notes and the exported book. |
 | **Next** | More stories, per-story music, and optional MiniMax-VLM visual QA of generated illustrations (see [`IDEAS.md`](IDEAS.md)). |
 
 Every slice maps to requirement IDs in [`00. Requirements/REQUIREMENTS.md`](../00.%20Requirements/REQUIREMENTS.md). Keep the active stage and focus current in [`project-status.json`](../project-status.json).
