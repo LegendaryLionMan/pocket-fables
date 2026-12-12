@@ -34,6 +34,7 @@ This policy keeps repositories organized when multiple humans, AI harnesses (Ant
 │   ├── skills/<name>/SKILL.md      # Byte-identical mirror of .agents/skills/
 │   ├── workflows/ci.yml            # Automated CI (pytest + PT-PT audit + security_audit)
 │   ├── workflows/pages.yml         # Builds the installable site (build-site) and publishes to GitHub Pages from main
+│   ├── workflows/auto-release.yml  # Merge into main → version bump (1–4 PRs patch, 5+ minor), tag, release + Pages
 │   ├── workflows/release.yml       # Tag vX.Y.Z → GitHub Release with CHANGELOG notes + exported books
 │   ├── CONTRIBUTING.md             # Contributor setup & PR checks
 │   ├── PULL_REQUEST_TEMPLATE.md    # PR verification checklist

@@ -1,0 +1,78 @@
+name: Release on merge
+
+# Every merge into main publishes a release (rule in "05. Go-Live/RELEASE.md"):
+#   fewer than 5 pull requests since the last tag -> patch  (v1.1.1 -> v1.1.2)
+#   5 or more pull requests since the last tag    -> minor  (v1.1.4 -> v1.2.0)
+#   major only by hand: Actions -> "Release on merge" -> Run workflow -> bump: major
+# The job bumps the version files and CHANGELOG, commits "release: vX.Y.Z" to main,
+# tags it, then starts release.yml (GitHub Release + book) and pages.yml (site footer).
+# Pushes made with GITHUB_TOKEN do not trigger workflows, so the release commit cannot
+# start this workflow again.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version part to bump (auto follows the PR-count rule; major needs the owner)"
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: read
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install package
+        run: pip install -e . pytest
+      - name: Pick the version and update files
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump || 'auto' }}
+        run: |
+          plan="$(python tools/auto_release.py prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
+          echo "$plan"
+          echo "version=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["version"] or "")')" >> "$GITHUB_OUTPUT"
+      - name: Nothing to release
+        if: steps.plan.outputs.version == ''
+        run: echo "No pull requests merged since the last tag; no release."
+      - name: Check version files stay in sync
+        if: steps.plan.outputs.version != ''
+        run: pytest tests/test_project_hygiene.py tests/test_auto_release.py -q -m "not browser"
+      - name: Commit, tag and push
+        if: steps.plan.outputs.version != ''
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release: v$VERSION"
+          git tag -a "v$VERSION" -m "Pocket Fables v$VERSION"
+          git push origin HEAD:main "v$VERSION"
+      - name: Publish the release and redeploy the site
+        if: steps.plan.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          gh workflow run release.yml --ref "v$VERSION" --repo "$GITHUB_REPOSITORY"
+          gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

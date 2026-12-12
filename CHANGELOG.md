@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **Release on merge** (`.github/workflows/auto-release.yml`, `tools/auto_release.py`): every PR merged into `main` publishes a release. Fewer than 5 PRs in the release → patch, 5 or more → minor; the major number only by hand with the owner's approval (`bump: major`). The workflow bumps every version field, moves `[Unreleased]` into the dated section with the list of PRs, rebuilds the shelf footer, tags, and starts the GitHub Release and Pages deploy. `release.yml` can now also be started on a tag by hand.
+- `tests/test_auto_release.py`: bump rule, version arithmetic, CHANGELOG roll-over and version-field updates.
+
+### Changed
+- The banner's gold pill reads `MIT · Installable app` instead of the version, so releases made on GitHub's runners never leave a stale banner (the README badge shows the version).
 - **Related repos:** the README ends with a section that links the WebApp Boilerplate and the other public projects built with it. The block between `<!-- related-repos:start -->` and `<!-- related-repos:end -->` is rendered from the boilerplate registry `tools/siblings.json` (`python tools/boilerplate_upgrade.py related --repo LegendaryLionMan/pocket-fables --dir <checkout> --write`, run from the boilerplate checkout) and is not edited by hand.
 
 ## [v1.1.1] - 2026-12-12

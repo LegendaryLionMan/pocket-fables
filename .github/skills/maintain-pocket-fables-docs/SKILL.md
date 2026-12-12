@@ -7,7 +7,7 @@ description: Mandatory documentation sync and semantic version release gate for 
 
 ## 1. Automatic Documentation Sync Gate
 Whenever you modify `src/pocket_fables/*`, story formats, mobile/tablet UI, or MiniMax `mmx` model pins, update all matching docs **in the same commit cycle**:
-- **`README.md`**: Update quick-start commands, feature table, QA screenshot previews, model matrix, and release badge.
+- **`README.md`**: Update quick-start commands, feature table, QA screenshot previews, and model matrix (the release badge is bumped by the release workflow).
 - **`AGENTS.md`**: Update invariants, `mmx` model pins, directory map, and verification commands.
 - **`04. Documentation/TECHNICAL.md` & `04. Documentation/USER_MANUAL.md`**: Keep architecture diagrams, file sizes, controls, and authoring instructions accurate.
 - **Lifecycle docs (`00`–`05`)**: Keep requirement IDs in `00. Requirements/REQUIREMENTS.md`, decisions in `01. Planning/PLAN.md`, the source map in `02. Implementation/`, evidence and `BUG-###` entries in `03. Testing/`, and the release checklist in `05. Go-Live/RELEASE.md` current. Update `project-status.json` (`stage`, `focus`) when the focus changes.
@@ -16,13 +16,9 @@ Whenever you modify `src/pocket_fables/*`, story formats, mobile/tablet UI, or M
 - **Privacy Check**: Run `python tools/security_audit.py` to guarantee zero API keys or hardcoded `C:\Users\<user>\...` paths exist in any tracked file.
 
 ## 2. Semantic Versioning & GitHub Release Gate
-Before pushing a release to `origin`:
-1. Ask the owner whether to bump (default `+1` patch), then bump the version in `pyproject.toml`, `src/pocket_fables/__init__.py`, `tools/branding.json` (then `python tools/render_branding.py`), and the `README.md` release badge (`vMAJOR.MINOR.PATCH`).
-2. Add a dated `## [vX.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md`.
-3. Rebuild fresh autonomous HTMLs (`python -m pocket_fables.cli build-all`) and copy shareable builds to `dist/` for release attachment.
-4. Commit, push branch + tag `vX.Y.Z`, and publish via:
-   ```powershell
-   gh release create vX.Y.Z dist/*.html --title "Pocket Fables vX.Y.Z" --notes-file ...
-   ```
-5. Pushing the tag triggers `.github/workflows/release.yml`, which publishes the release automatically; only run `gh release create` by hand if that workflow cannot.
-6. Follow the full checklist in `05. Go-Live/RELEASE.md`.
+Releases happen on merge: every merged PR publishes a release — fewer than 5 PRs in the release → patch (`v1.1.1` → `v1.1.2`), 5 or more PRs → minor (`v1.1.4` → `v1.2.0`); the major number changes only with the owner's approval.
+1. In each PR, describe the change under `## [Unreleased]` in `CHANGELOG.md`. Do not edit version numbers or push tags.
+2. After the merge, `.github/workflows/auto-release.yml` (`tools/auto_release.py`) bumps `pyproject.toml`, `__init__.py`, `tools/branding.json` and the README badge, dates the CHANGELOG section with the PR list, rebuilds the shelf footer, commits `release: vX.Y.Z`, tags it and starts `release.yml` + `pages.yml`.
+3. Check the three runs passed and pull `main` before new work.
+4. A major bump only with the owner's approval: they run **Release on merge** with `bump: major`.
+5. Follow the full checklist in `05. Go-Live/RELEASE.md`.

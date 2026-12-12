@@ -1,0 +1,87 @@
+"""Release-on-merge rule: 1–4 PRs -> patch, 5+ PRs -> minor, major only by hand."""
+from __future__ import annotations
+
+import importlib.util
+import shutil
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("auto_release", REPO_ROOT / "tools" / "auto_release.py")
+auto_release = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(auto_release)
+
+
+@pytest.mark.parametrize(
+    ("count", "requested", "expected"),
+    [
+        (0, "auto", None),
+        (1, "auto", "patch"),
+        (4, "auto", "patch"),
+        (5, "auto", "minor"),
+        (9, "auto", "minor"),
+        (1, "major", "major"),
+        (0, "patch", "patch"),
+    ],
+)
+def test_decide_bump(count, requested, expected):
+    assert auto_release.decide_bump(count, requested) == expected
+
+
+def test_auto_never_picks_major():
+    assert all(auto_release.decide_bump(n) != "major" for n in range(0, 50))
+
+
+@pytest.mark.parametrize(
+    ("current", "part", "expected"),
+    [("1.1.1", "patch", "1.1.2"), ("1.1.9", "patch", "1.1.10"), ("1.1.4", "minor", "1.2.0"), ("1.2.3", "major", "2.0.0")],
+)
+def test_next_version(current, part, expected):
+    assert auto_release.next_version(current, part) == expected
+
+
+CHANGELOG = """# Changelog
+
+## [Unreleased]
+{unreleased}
+## [v1.1.1] - 2026-12-12
+
+### Added
+- Old entry.
+"""
+
+
+def test_roll_changelog_keeps_notes_and_lists_prs():
+    text = CHANGELOG.format(unreleased="\n### Fixed\n- A bug.\n\n")
+    out = auto_release.roll_changelog(text, "1.1.2", "2026-12-13", [{"number": 3, "title": "fix: a bug"}])
+    assert "## [Unreleased]\n\n## [v1.1.2] - 2026-12-13\n\n### Fixed\n- A bug.\n\n### Pull requests\n- fix: a bug (#3)\n\n## [v1.1.1]" in out
+    assert out.count("- Old entry.") == 1
+
+
+def test_roll_changelog_uses_pr_titles_when_unreleased_is_empty():
+    text = CHANGELOG.format(unreleased="\n")
+    out = auto_release.roll_changelog(text, "1.1.2", "2026-12-13", [{"number": 4, "title": "docs: typo"}])
+    assert "## [v1.1.2] - 2026-12-13\n\n### Changed\n- docs: typo (#4)\n\n## [v1.1.1]" in out
+
+
+def test_apply_version_updates_every_synced_field(tmp_path: Path):
+    for rel in ("pyproject.toml", "src/pocket_fables/__init__.py", "tools/branding.json", "README.md"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO_ROOT / rel, tmp_path / rel)
+    old = auto_release.current_version(tmp_path)
+    new = auto_release.next_version(old, "patch")
+    auto_release.apply_version(tmp_path, old, new)
+    assert auto_release.current_version(tmp_path) == new
+    assert f'version = "{new}"' in (tmp_path / "pyproject.toml").read_text(encoding="utf-8")
+    assert f'"version": "{new}"' in (tmp_path / "tools/branding.json").read_text(encoding="utf-8")
+    readme = (tmp_path / "README.md").read_text(encoding="utf-8")
+    assert f"v{new}" in readme and f"v{old}" not in readme
+
+
+def test_banner_does_not_embed_the_version():
+    # The banner is rendered on Windows and is not re-rendered by the release workflow.
+    import json
+
+    branding = json.loads((REPO_ROOT / "tools" / "branding.json").read_text(encoding="utf-8"))
+    assert all(branding["version"] not in pill["label"] for pill in branding["pills"])

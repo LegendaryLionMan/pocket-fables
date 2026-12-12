@@ -62,7 +62,7 @@ pocket-fables/
 ├── tools/                   # qa_capture.py, security_audit.py, render_branding.py + branding.json, render_icons.py
 ├── qa_screenshots/          # Deterministic Playwright captures (phone, phone landscape, tablet, desktop)
 ├── .agents/skills/          # Agent skills (byte-identical mirror of .github/skills/)
-├── .github/                 # skills/, workflows/ci.yml + pages.yml (installable GitHub Pages site) + release.yml (tag → release), PR & issue templates, CONTRIBUTING.md, copilot-instructions.md
+├── .github/                 # skills/, workflows/ci.yml + pages.yml (installable GitHub Pages site) + auto-release.yml (merge → version bump + tag) + release.yml (tag → release), PR & issue templates, CONTRIBUTING.md, copilot-instructions.md
 └── .tmp/ · dist/            # (gitignored) scratch, raw MiniMax dumps & exported builds
 ```
 
@@ -84,7 +84,7 @@ python tools/security_audit.py                          # Secret & hardcoded-pat
 
 ### Automatic Documentation & Release Gates
 - **Doc Sync Gate**: Whenever UI/UX, CLI flags, MiniMax models, or pipeline steps change, update `README.md`, `AGENTS.md`, `CHANGELOG.md`, `04. Documentation/TECHNICAL.md`, `04. Documentation/USER_MANUAL.md`, the relevant `00`–`05` stage docs, and the matching skill in **both** `.agents/skills/` and `.github/skills/` in the same cycle.
-- **Version Bump Gate**: Before pushing a release to `origin`, ask the owner, then bump the semantic version in `pyproject.toml`, `src/pocket_fables/__init__.py`, `tools/branding.json` (re-render the banner), `README.md`, and `CHANGELOG.md`, then push `main` + tag `vX.Y.Z`; `.github/workflows/release.yml` publishes the GitHub Release with the CHANGELOG notes and every story attached (checklist: [`05. Go-Live/RELEASE.md`](05.%20Go-Live/RELEASE.md)).
+- **Release-on-Merge Rule** (overrides the global "ask before bumping" gate for patch/minor): every merged PR publishes a release — fewer than 5 PRs in the release → patch (`v1.1.1` → `v1.1.2`), 5 or more PRs → minor (`v1.1.4` → `v1.2.0`); the major number changes only with the owner's approval. `.github/workflows/auto-release.yml` does it after each merge into `main`: `tools/auto_release.py` counts the PRs since the last `v*` tag, bumps `pyproject.toml`, `__init__.py`, `tools/branding.json` and `README.md`, moves `CHANGELOG.md` `[Unreleased]` into the dated section with the PR list, rebuilds the shelf footer, commits `release: vX.Y.Z`, tags it and starts `release.yml` (GitHub Release + book) and `pages.yml`. Agents never bump versions or push tags by hand; write changes under `## [Unreleased]` in each PR. A **major** bump needs the owner: they run *Release on merge* by hand with `bump: major` (checklist: [`05. Go-Live/RELEASE.md`](05.%20Go-Live/RELEASE.md)).
 
 ---
 
