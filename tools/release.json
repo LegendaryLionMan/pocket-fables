@@ -1,0 +1,66 @@
+{
+  "branch": "main",
+  "tag_prefix": "v",
+  "version_file": {
+    "path": "src/pocket_fables/__init__.py",
+    "pattern": "__version__ = \"{version}\""
+  },
+  "files": [
+    {
+      "path": "pyproject.toml",
+      "pattern": "version = \"{version}\""
+    },
+    {
+      "path": "tools/branding.json",
+      "pattern": "\"version\": \"{version}\""
+    },
+    {
+      "path": "README.md",
+      "pattern": "releases/tag/v{version}\""
+    },
+    {
+      "path": "README.md",
+      "pattern": "badge/release-v{version}-"
+    },
+    {
+      "path": "README.md",
+      "pattern": "alt=\"Release v{version}\""
+    },
+    {
+      "path": "README.md",
+      "pattern": "[v{version} Release]"
+    },
+    {
+      "path": "README.md",
+      "pattern": "**[`v{version}`]"
+    },
+    {
+      "path": "README.md",
+      "pattern": "releases/tag/v{version})"
+    }
+  ],
+  "changelog": {
+    "path": "CHANGELOG.md",
+    "unreleased": "## [Unreleased]",
+    "heading": "## [v{version}] - {date}"
+  },
+  "setup": "pip install -e . pytest",
+  "after_bump": [
+    "python -c \"from pocket_fables.builder import build_shelf_index; from pocket_fables.paths import STORIES_DIR; build_shelf_index(STORIES_DIR)\""
+  ],
+  "verify": "python -m pytest tests/test_project_hygiene.py tests/test_auto_release.py -q -m 'not browser'",
+  "check_workflows": [
+    "ci.yml",
+    "pages.yml"
+  ],
+  "publish": [
+    {
+      "workflow": "release.yml",
+      "ref": "tag"
+    },
+    {
+      "workflow": "pages.yml",
+      "ref": "branch"
+    }
+  ]
+}

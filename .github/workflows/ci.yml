@@ -36,13 +36,7 @@ jobs:
           # Any harness or person: write changes under [Unreleased] in CHANGELOG.md and leave
           # the version alone; .github/workflows/auto-release.yml bumps it after the merge.
           git fetch -q --depth=1 origin "$GITHUB_BASE_REF"
-          base="$(git show FETCH_HEAD:src/pocket_fables/__init__.py | sed -n 's/^__version__ = "\(.*\)"/\1/p')"
-          head="$(python -c 'import pocket_fables; print(pocket_fables.__version__)')"
-          if [ "$base" != "$head" ]; then
-            echo "::error::This pull request changes the version ($base -> $head). Versions are bumped only by the release workflow after the merge (AGENTS.md, Release-on-Merge Rule)."
-            exit 1
-          fi
-          echo "Version unchanged ($head)."
+          python tools/auto_release.py guard --base FETCH_HEAD
       - name: Show lifecycle status & pinned models
         run: |
           python -m pocket_fables.cli status
