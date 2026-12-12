@@ -1,0 +1,79 @@
+name: Publish storybooks (GitHub Pages)
+
+# Builds every story's autonomous book.html plus the stories/index.html shelf
+# from the committed story sources and publishes them to GitHub Pages.
+# Pull requests only build (to prove the site still compiles); main deploys.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: pip install -e .
+      - name: Build storybooks & shelf
+        run: python -m pocket_fables.cli build-all
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp stories/index.html _site/index.html
+          for dir in stories/*/; do
+            slug="$(basename "$dir")"
+            if [ -f "$dir/book.html" ]; then
+              mkdir -p "_site/$slug"
+              cp "$dir/book.html" "_site/$slug/book.html"
+            fi
+          done
+          touch _site/.nojekyll
+          ls -laR _site
+      - name: Check every page is self-contained
+        run: |
+          python - <<'EOF'
+          import pathlib, re, sys
+          bad = []
+          for page in pathlib.Path("_site").rglob("*.html"):
+              text = page.read_text(encoding="utf-8").replace("http://www.w3.org/2000/svg", "")
+              for m in re.finditer(r'(?:src|href)\s*=\s*"(https?://[^"]+)"', text):
+                  bad.append(f"{page}: {m.group(1)}")
+          print("\n".join(bad) or "OK: no external src/href URLs")
+          sys.exit(1 if bad else 0)
+          EOF
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

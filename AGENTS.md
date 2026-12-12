@@ -10,7 +10,8 @@ Pocket Fables is a **local-first, multimodal children's storybook studio** power
    - Every generated `book.html` MUST run completely standalone when emailed, AirDropped, or opened offline on a phone or tablet — **zero external fonts (`@import`), zero external JS/CSS CDNs, zero relative media file dependencies**.
    - Never duplicate base64 media payloads: illustrations live once in the DOM, per-language audio lives once in `window.__STORY__.audio`, and music tracks live once in `window.__STORY__.music`.
 2. **Mobile & Tablet-First UI/UX**:
-   - Floating right-side page rail (`.side-rail`) and fixed single-row bottom player bar (`.bottom-bar`) with `env(safe-area-inset-bottom)` support must stay visible with **0px horizontal overflow** across `360px`–`430px` phones, `768px`–`1024px` tablets (portrait & landscape), and `1280px+` desktop.
+   - Floating right-side page rail (`.side-rail`) and fixed single-row bottom player bar (`.bottom-bar`) with `env(safe-area-inset-*)` support must stay visible with **0px horizontal overflow** across `360px`–`430px` phones (portrait **and landscape**, where the rail becomes two columns and must not overlap the bar), `768px`–`1024px` tablets (portrait & landscape), and `1280px`–`1920px` desktop.
+   - All animations must switch off under `prefers-reduced-motion` and in print without leaving content hidden (see the mobile-UX skill's animation rules).
    - All tap targets on controls (`prev`, `next`, `play`, `music`, `mode`, `lang`, `page-play-chip`) must be at least `44×44 px` (except compact numbered side-rail dots).
    - Scroll-driven 10-step sky gradient (`page-bg-1` morning → `page-bg-10` starry midnight) must use a singleton `.starfield` container (never append duplicate starfields on scroll).
    - Chrome for Android Reading Mode meta tags (`theme-color`, `color-scheme`, `supported-color-schemes`), `prefers-reduced-motion`, `prefers-contrast: more`, and 1-page-per-sheet `@media print` CSS must remain intact.
@@ -42,16 +43,26 @@ Always route multimodal calls through `src/pocket_fables/mmx.py` (never invoke r
 
 ## 3. Repository Layout
 
+This repository follows the `LegendaryLionMan/legendarylionman-webapp-boilerplate` `00`–`05` lifecycle layout. [`04. Documentation/STRUCTURE-POLICY.md`](04.%20Documentation/STRUCTURE-POLICY.md) is the canonical structure policy, and `tests/test_project_hygiene.py` enforces the root allowlist.
+
 ```text
 pocket-fables/
+├── project-status.json      # Lifecycle stage (00-05), focus, boilerplate lineage & GitHub topics (`cli status`)
+├── AGENTS.md                # This guide (CLAUDE.md, GEMINI.md, .github/copilot-instructions.md are thin pointers)
+├── 00. Requirements/        # REQUIREMENTS.md — stable PF-### requirement IDs
+├── 01. Planning/            # PLAN.md (milestones & decisions), IDEAS.md
+├── 02. Implementation/      # README.md (source map), MODULES.md
+├── 03. Testing/             # TESTING.md (evidence matrix), BUG_REPORT.md (BUG-### log)
+├── 04. Documentation/       # TECHNICAL.md, USER_MANUAL.md, STRUCTURE-POLICY.md, HARNESS-RULES.md, SKILLS.md, header-banner.png
+├── 05. Go-Live/             # RELEASE.md — SemVer tag & GitHub Release checklist
 ├── src/pocket_fables/       # Core package: mmx.py, builder.py, narrate.py, audit.py, paths.py, cli.py, styles/
 ├── stories/                 # Canonical story source folders (narrative*.json, meta.json, images/, audio/, music/, videos/) + index.html
-├── tests/                   # Automated pytest suite (mmx, audit, builder, Playwright E2E)
-├── tools/                   # Multi-viewport Playwright QA capture (qa_capture.py) & secret scanner (security_audit.py)
-├── docs/                    # USER_MANUAL.md, TECHNICAL.md
-├── qa_screenshots/          # Deterministic Playwright captures (mobile, tablet portrait/landscape, desktop)
-├── .github/skills/          # Project-specific AI agent skills
-└── .github/workflows/       # CI workflow (pytest + security_audit)
+├── tests/                   # pytest suite (mmx, audit, builder, project hygiene, Playwright E2E)
+├── tools/                   # qa_capture.py, security_audit.py, render_branding.py + branding.json
+├── qa_screenshots/          # Deterministic Playwright captures (phone, phone landscape, tablet, desktop)
+├── .agents/skills/          # Agent skills (byte-identical mirror of .github/skills/)
+├── .github/                 # skills/, workflows/ci.yml + pages.yml (GitHub Pages), PR & issue templates, CONTRIBUTING.md, copilot-instructions.md
+└── .tmp/ · dist/            # (gitignored) scratch, raw MiniMax dumps & exported builds
 ```
 
 ---
@@ -60,6 +71,7 @@ pocket-fables/
 
 ```powershell
 $env:PYTHONPATH = "src"
+python -m pocket_fables.cli status                      # Lifecycle stage & focus
 python -m pocket_fables.cli doctor                      # Verify mmx 1.0.31+, auth & pinned M4/H3 models
 python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
 python -m pocket_fables.cli build-all                   # Build autonomous book.html + stories/index.html
@@ -69,12 +81,12 @@ python tools/security_audit.py                          # Secret & hardcoded-pat
 ```
 
 ### Automatic Documentation & Release Gates
-- **Doc Sync Gate**: Whenever UI/UX, CLI flags, MiniMax models, or pipeline steps change, update `README.md`, `AGENTS.md`, `docs/TECHNICAL.md`, `docs/USER_MANUAL.md`, and the matching `.github/skills/*` in the same cycle.
-- **Version Bump Gate**: Before pushing a release to `origin`, bump the semantic version in `pyproject.toml`, `src/pocket_fables/__init__.py`, `README.md`, and `CHANGELOG.md`, tag `vX.Y.Z`, and publish via `gh release create`.
+- **Doc Sync Gate**: Whenever UI/UX, CLI flags, MiniMax models, or pipeline steps change, update `README.md`, `AGENTS.md`, `CHANGELOG.md`, `04. Documentation/TECHNICAL.md`, `04. Documentation/USER_MANUAL.md`, the relevant `00`–`05` stage docs, and the matching skill in **both** `.agents/skills/` and `.github/skills/` in the same cycle.
+- **Version Bump Gate**: Before pushing a release to `origin`, ask the owner, then bump the semantic version in `pyproject.toml`, `src/pocket_fables/__init__.py`, `tools/branding.json` (re-render the banner), `README.md`, and `CHANGELOG.md`, tag `vX.Y.Z`, and publish via `gh release create` (checklist: [`05. Go-Live/RELEASE.md`](05.%20Go-Live/RELEASE.md)).
 
 ---
 
-## 5. Included Agent Skills (`.github/skills/`)
+## 5. Included Agent Skills (`.agents/skills/` ≡ `.github/skills/`)
 
 Read the matching skill before modifying its subsystem:
 - [`pocket-fables-mmx`](.github/skills/pocket-fables-mmx/SKILL.md)

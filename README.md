@@ -1,8 +1,17 @@
 <p align="center">
-  <img src="docs/header-banner.png" alt="Pocket Fables — Offline-First Illustrated & Narrated Kids' Stories" width="100%">
+  <img src="04.%20Documentation/header-banner.png" alt="Pocket Fables — Offline-First Illustrated & Narrated Kids' Stories" width="100%">
 </p>
 
 <h1 align="center">📚 Pocket Fables</h1>
+
+<p align="center">
+  <a href="https://legendarylionman.github.io/pocket-fables/"><img src="https://img.shields.io/badge/%F0%9F%93%96%20Read%20online-open%20in%20your%20browser-6BCB77?style=for-the-badge" alt="Read online in your browser"></a>
+  <a href="https://github.com/LegendaryLionMan/pocket-fables/releases/latest/download/estrela-e-a-cidade-dos-comboios.html"><img src="https://img.shields.io/badge/%E2%AC%87%20Download-single%20HTML%20%C2%B7%2044%20MB-FFD93D?style=for-the-badge" alt="Download the storybook (single HTML file, 44 MB)"></a>
+</p>
+
+<p align="center">
+  <b>Read it right away:</b> <a href="https://legendarylionman.github.io/pocket-fables/">open the story shelf</a> on a phone, tablet or computer and tap <i>A Estrela e a Cidade dos Comboios</i> — narrated in Portuguese, English and German. To keep it offline or send it to someone, <a href="https://github.com/LegendaryLionMan/pocket-fables/releases/latest/download/estrela-e-a-cidade-dos-comboios.html">download the single HTML file</a> and open it in any browser.
+</p>
 
 <p align="center">
   An interactive, <strong>100% offline-capable children's storybook studio</strong> built for <strong>mobile phones and tablets</strong> — generating illustrated, narrated, multilingual (<code>PT-PT</code> / <code>EN</code> / <code>DE</code>) storybooks powered by <strong>MiniMax <code>mmx</code> (M4 · H3-Image · H3 Video · Speech 2.8 HD)</strong> and packaging each story into a single shareable HTML file that works anywhere with zero extra files.
@@ -38,6 +47,13 @@ Every storybook adapts smoothly from compact phones (`360–430 px`) to portrait
 | :---: | :---: | :---: |
 | <img src="qa_screenshots/04_tablet_landscape.png" width="260" alt="Tablet Landscape Spread"> | <img src="qa_screenshots/05_desktop_end_card.png" width="260" alt="END Celebration Card"> | <img src="qa_screenshots/06_shelf_mobile.png" width="220" alt="Story Shelf"> |
 | Side-by-side picture-book spread (illustration left, large dyslexia-friendly typography right) on wide tablets & desktop. | Embedded animated video montage + celebratory Estrela medal, draggable golden star sticker, confetti & replay button. | Responsive shelf listing every story in `stories/` with inline covers and age badges. |
+
+| Phone Landscape (`844×390`) |
+| :---: |
+| <img src="qa_screenshots/07_phone_landscape.png" width="420" alt="Phone Landscape Spread"> |
+| Compact side-by-side spread with a two-column page rail that stays clear of the player bar. |
+
+Gentle motion brings each page to life — the sky cross-fades between pages, clouds drift by day and shooting stars cross the night, page cards and comic bubbles pop in as you scroll, the active sentence is swept with a highlighter, and the END medal spins in. Everything switches off automatically when the device asks for reduced motion.
 
 ---
 
@@ -88,7 +104,7 @@ python tools/security_audit.py
 <details>
 <summary><strong>1. Architecture, Repository Layout &amp; AI Agent Skills</strong></summary>
 
-See [`AGENTS.md`](AGENTS.md), [`docs/TECHNICAL.md`](docs/TECHNICAL.md), and [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) for complete invariants and usage guides.
+See [`AGENTS.md`](AGENTS.md), [`04. Documentation/TECHNICAL.md`](04.%20Documentation/TECHNICAL.md), and [`04. Documentation/USER_MANUAL.md`](04.%20Documentation/USER_MANUAL.md) for complete invariants and usage guides.
 
 | Layer | Files | Purpose |
 | :--- | :--- | :--- |
@@ -96,10 +112,30 @@ See [`AGENTS.md`](AGENTS.md), [`docs/TECHNICAL.md`](docs/TECHNICAL.md), and [`do
 | **Autonomous Builder** | [`src/pocket_fables/builder.py`](src/pocket_fables/builder.py) | Deduplicated base64 single-file HTML storybook & story shelf generator with mobile/tablet UX & Chrome Reading Mode |
 | **PT-PT Narration** | [`src/pocket_fables/narrate.py`](src/pocket_fables/narrate.py) | Direct MiniMax `t2a_v2` HTTPS client preserving `voice_modify.intensity=-1` and European Portuguese accent prefixing |
 | **PT-PT Lockdown** | [`src/pocket_fables/audit.py`](src/pocket_fables/audit.py) | Unicode-safe PT-BR drift & stray CJK character detector |
-| **CLI & Paths** | [`src/pocket_fables/cli.py`](src/pocket_fables/cli.py), [`paths.py`](src/pocket_fables/paths.py) | Portable path resolution + `doctor`, `models`, `audit`, `build`, `build-all`, `narrate` commands |
+| **CLI & Paths** | [`src/pocket_fables/cli.py`](src/pocket_fables/cli.py), [`paths.py`](src/pocket_fables/paths.py) | Portable path resolution + `status`, `doctor`, `models`, `audit`, `build`, `build-all`, `narrate` commands |
 | **QA & Security** | [`tools/qa_capture.py`](tools/qa_capture.py), [`tools/security_audit.py`](tools/security_audit.py) | Multi-viewport Playwright visual QA + secret/hardcoded-path scanner |
+| **Branding** | [`tools/render_branding.py`](tools/render_branding.py), [`tools/branding.json`](tools/branding.json) | Renders the transparent-corner `1120×360 @ 2x` README banner |
 
-#### Included Agent Skills (`.github/skills/`)
+#### Repository Layout
+
+The repository follows the [`legendarylionman-webapp-boilerplate`](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) `00`–`05` lifecycle structure (lineage recorded in [`project-status.json`](project-status.json); run `python -m pocket_fables.cli status`):
+
+```text
+pocket-fables/
+├── 00. Requirements/      # REQUIREMENTS.md — product brief & stable requirement IDs
+├── 01. Planning/          # PLAN.md (milestones & decisions), IDEAS.md
+├── 02. Implementation/    # README.md (source map), MODULES.md
+├── 03. Testing/           # TESTING.md (evidence matrix), BUG_REPORT.md
+├── 04. Documentation/     # TECHNICAL.md, USER_MANUAL.md, STRUCTURE-POLICY.md, HARNESS-RULES.md, SKILLS.md, header-banner.png
+├── 05. Go-Live/           # RELEASE.md — SemVer release checklist
+├── src/pocket_fables/     # Python package (cli, builder, mmx, narrate, audit, paths, styles/)
+├── stories/               # Story sources + generated index.html shelf
+├── tests/  tools/  qa_screenshots/
+├── .agents/skills/        # Agent skills (byte-identical mirror of .github/skills/)
+└── .github/               # CI, PR & issue templates, copilot-instructions.md, skills/
+```
+
+#### Included Agent Skills (`.agents/skills/` ≡ `.github/skills/`)
 
 - [MiniMax `mmx` Multimodality (`M4` / `H3`)](.github/skills/pocket-fables-mmx/SKILL.md)
 - [End-to-End Story Generation Pipeline](.github/skills/pocket-fables-story-pipeline/SKILL.md)
@@ -132,6 +168,7 @@ Pocket Fables follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.
 
 - Current release: **[`v1.0.0`](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.0.0)** — see [`CHANGELOG.md`](CHANGELOG.md) for full details.
 - Prebuilt autonomous HTML storybooks (ready to email or open offline on mobile/tablet) are attached directly to GitHub Releases.
+- Every push to `main` rebuilds the shelf and storybooks and publishes them to **[GitHub Pages](https://legendarylionman.github.io/pocket-fables/)** (`.github/workflows/pages.yml`).
 
 ## License
 

@@ -4,6 +4,43 @@ All notable changes to **Pocket Fables** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Reader animations** (all switched off under `prefers-reduced-motion` and in print): smooth sky cross-fade between pages (registered `@property` colours), drifting daytime clouds (pages 1–5), shooting stars at night, cover entrance + bobbing "Toca na Estrela!" hint, one-shot scroll-reveal of page cards with spinning page badge, popping/wiggling comic bubbles, "arrive" bounce when jumping to a page, highlighter-pen sweep on the active sentence, pulsing play button + striped progress bar while narrating, bobbing music note, END medal spin-in, badge shine, staggered END buttons, swaying confetti, and staggered shelf cards.
+- **Phone landscape layout** (`orientation: landscape` and height ≤ 540px): compact cover, side-by-side spread, and a two-column page rail that sits clear of the player bar.
+- Wider stage on large desktops (≥ 1360px) for bigger illustrations; tighter card padding on phones ≤ 480px.
+- Progress bar is now a real slider: drag to scrub on touch/mouse/pen, `←/→` seek ±5 s, `Home/End`, with a 44px-tall hit area.
+- Double-tap the golden star sticker to send it home.
+- E2E tests for phone landscape (844×390) and 1920×1080, 44px tap targets, rail/bar overlap, sticker drag, keyboard slider, auto-advance cancel, and reduced-motion/print visibility; QA capture adds `07_phone_landscape.png`.
+- **Boilerplate-aligned repository structure** (from `LegendaryLionMan/legendarylionman-webapp-boilerplate` v1.0.1): `00. Requirements/`, `01. Planning/`, `02. Implementation/`, `03. Testing/`, `04. Documentation/` (STRUCTURE-POLICY, HARNESS-RULES, SKILLS), `05. Go-Live/`; `project-status.json` with stage, focus, boilerplate lineage and GitHub topics; `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` pointers; `.agents/skills/` byte-identical mirror; PR and issue templates; `.editorconfig`.
+- `pocket-fables status` command (lifecycle stage, focus, stories, boilerplate lineage).
+- `tests/test_project_hygiene.py`: root allowlist, required governance files, `project-status.json` schema, skill parity, version parity, no stale `docs/` links, transparent banner corners, clean security audit.
+- `tools/branding.json` drives the README banner texts, pills and version.
+- GitHub repository topics.
+- **GitHub Pages**: `.github/workflows/pages.yml` builds every `book.html` and the shelf from the committed story sources, checks they are self-contained, and publishes them to https://legendarylionman.github.io/pocket-fables/ on every push to `main` (pull requests build only).
+- README opens with **📖 Read online** (GitHub Pages) and **⬇ Download** (latest release's single-file HTML) buttons.
+
+### Changed
+- `docs/` moved to `04. Documentation/`.
+- `tools/security_audit.py` adopts the boilerplate's generic scanner (no personal username in the pattern; also catches macOS/Linux home paths, more token formats and credentialed DB URIs).
+- CI also runs `status` and `models`; `.gitignore` follows the boilerplate (raw MiniMax dumps go in `.tmp/`).
+
+### Fixed
+- Dragging the END-card star did nothing (its float animation overrode the drag transform).
+- `Space` on a focused button or link started narration instead of activating that control.
+- In phone landscape the page rail overlapped the bottom bar and each page card was taller than the visible area.
+- `↩ Prateleira` pill was 40px tall (below the 44px tap-target rule); hover styles stuck after tapping on touch screens.
+- The 650 ms read-to-me auto-advance could not be cancelled — pausing, switching mode or language right after a page ended still turned the page and resumed playback.
+- Scrolling while narration played moved the page indicators away from the page being read; the scroll tracker also only compared sections whose visibility had just changed.
+- The play button stayed in "playing" state when the OS, a headset or another app paused the audio; narration and the video montage could play at the same time.
+- Illustrations for pages 3+ now actually use `loading="lazy"` (documented but missing); the montage video choice is now deterministic (sorted).
+- Skip link and language group label now translate; smooth scrolling honours `prefers-reduced-motion`.
+- An external `pause` (OS, headset) now also cancels a pending read-to-me page turn.
+- CI: `tests/test_story_e2e.py` is skipped via `pytest.importorskip` when Playwright isn't installed, instead of failing test collection.
+- README banner showed black wedges outside its rounded corners; it is now rendered with a transparent background (`omit_background`).
+- The golden light sweep over the illustrations showed hard-edged pale rectangles and ghosted outlines (an angled SVG gradient clipped by its own box, blended with `mix-blend-mode: screen` over the zooming image). It is now a soft horizontal band that fades to nothing at both edges, uses plain transparency, sweeps only across the page being read and rests off-image between sweeps.
+
 ## [v1.0.0] - 2026-12-09
 
 ### Added

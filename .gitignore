@@ -1,30 +1,54 @@
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
-.pytest_cache/
+.eggs/
+build/
+dist/
 .venv/
 venv/
-build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Secrets & local env
+# Local secrets & environment
 .env
 .env.*
+!.env.example
 *.key
 *.pem
+*.p12
+*.pfx
+.mmx/
 
-# Local caches & raw scratch dumps
+# Runtime & scratch artifacts (raw MiniMax dumps go in .tmp/)
+.meta/
+.tmp/
+assets/
 .audio_cache/
 _cache_audio/
-assets/
-dist/
-*.tmp
 *.log
+*.bak
+*.tmp
+*.db
+*.db-shm
+*.db-wal
 
 # Generated heavy autonomous HTML builds (reproducible via `pocket-fables build-all` & attached to GitHub Releases)
 stories/*/book.html
 
-# IDE & OS
-.vscode/
+# Node / optional tooling
+node_modules/
+
+# Local AI harness config (e.g. Claude Code launch.json)
+.claude/
+
+# OS & editor files
 .DS_Store
 Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
