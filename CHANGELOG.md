@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- Release workflow: a retry force-updates its own `release/vX.Y.Z` branch instead of failing on the one an interrupted run left behind, and the tag goes on the release pull request's merge commit even if `main` moved meanwhile. "Allow GitHub Actions to create and approve pull requests" is now on in the repository settings (needed to open the release pull request).
+
 ### Added
 - **Release on merge** (`.github/workflows/auto-release.yml`, `tools/auto_release.py`): every PR merged into `main` publishes a release. Fewer than 5 PRs in the release → patch, 5 or more → minor; the major number only by hand with the owner's approval (`bump: major`). The workflow bumps every version field, moves `[Unreleased]` into the dated section with the list of PRs, rebuilds the shelf footer, tags, and starts the GitHub Release and Pages deploy. `release.yml` can now also be started on a tag by hand. The release commit goes through a `release/vX.Y.Z` pull request that the workflow merges once the required checks pass, so `main` can stay protected; a run interrupted after the merge is finished (tag and publish) by the next run.
 - `tests/test_auto_release.py`: bump rule, version arithmetic, CHANGELOG roll-over and version-field updates.

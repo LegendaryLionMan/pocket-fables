@@ -128,3 +128,5 @@ def test_workflows_enforce_the_rule_for_every_harness():
     assert 'gh workflow run pages.yml --ref "$BRANCH"' in release
     assert "steps.plan.outputs.version || steps.plan.outputs.pending" in release
     assert "git push origin HEAD:main" not in release  # main is protected: releases go through a PR
+    assert 'git push --force origin "$branch"' in release  # a retry replaces a leftover release branch
+    assert "mergeCommit" in release  # the tag goes on the release merge, not on whatever main is now

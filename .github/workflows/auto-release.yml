@@ -78,7 +78,8 @@ jobs:
             git checkout -b "$branch"
             git add -A
             git commit -m "release: v$VERSION"
-            git push origin "$branch"
+            # The branch belongs to this workflow: replace what an interrupted run left behind.
+            git push --force origin "$branch"
             gh pr create --base main --head "$branch" --title "release: v$VERSION" \
               --body "Automated release of v$VERSION (see CHANGELOG.md). The workflow merges it once the required checks pass and then tags it."
             number="$(gh pr view "$branch" --json number --jq .number)"
@@ -127,15 +128,24 @@ jobs:
       - name: Tag the release
         if: steps.plan.outputs.version != '' || steps.plan.outputs.pending != ''
         env:
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.plan.outputs.version || steps.plan.outputs.pending }}
+          NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           git fetch origin main --tags
           if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
             echo "Tag v$VERSION already exists."
-          else
-            git tag -a "v$VERSION" -m "Pocket Fables v$VERSION" origin/main
-            git push origin "v$VERSION"
+            exit 0
           fi
+          # Tag the release pull request's own merge commit (main may have moved since). A
+          # pending release was found on the main commit this run checked out (HEAD).
+          if [ -n "$NUMBER" ]; then
+            target="$(gh pr view "$NUMBER" --json mergeCommit --jq .mergeCommit.oid)"
+          else
+            target="$(git rev-parse HEAD)"
+          fi
+          git tag -a "v$VERSION" -m "Pocket Fables v$VERSION" "$target"
+          git push origin "v$VERSION"
       - name: Publish the release and redeploy the site
         if: steps.plan.outputs.version != '' || steps.plan.outputs.pending != ''
         env:
