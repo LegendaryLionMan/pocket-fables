@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v1.1.2] - 2026-12-12
+
 ### Fixed
 - CI's version guard no longer rejects the release workflow's own `release/vX.Y.Z` pull request (opened by `github-actions[bot]`); every other pull request is still rejected if it changes the version.
 - Release workflow: a retry force-updates its own `release/vX.Y.Z` branch instead of failing on the one an interrupted run left behind, and the tag goes on the release pull request's merge commit even if `main` moved meanwhile. "Allow GitHub Actions to create and approve pull requests" is now on in the repository settings (needed to open the release pull request).
@@ -19,6 +21,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 - The banner's gold pill reads `MIT · Installable app` instead of the version, so releases made on GitHub's runners never leave a stale banner (the README badge shows the version).
 - **Related repos:** the README ends with a section that links the WebApp Boilerplate and the other public projects built with it. The block between `<!-- related-repos:start -->` and `<!-- related-repos:end -->` is rendered from the boilerplate registry `tools/siblings.json` (`python tools/boilerplate_upgrade.py related --repo LegendaryLionMan/pocket-fables --dir <checkout> --write`, run from the boilerplate checkout) and is not edited by hand.
+
+### Pull requests
+- docs: Related repos section linking the WebApp Boilerplate (#3)
+- Release on every merged PR (1–4 PRs patch, 5+ minor) (#4)
+- fix(release): retry over a leftover release branch; tag the release merge (#5)
+- fix(ci): let the release workflow's own PRs pass the version guard (#7)
 
 ## [v1.1.1] - 2026-12-12
 
