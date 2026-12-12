@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Related repos:** the README ends with a section that links the WebApp Boilerplate and the other public projects built with it. The block between `<!-- related-repos:start -->` and `<!-- related-repos:end -->` is rendered from the boilerplate registry `tools/siblings.json` (`python tools/boilerplate_upgrade.py related --repo LegendaryLionMan/pocket-fables --dir <checkout> --write`, run from the boilerplate checkout) and is not edited by hand.
+
 ## [v1.1.1] - 2026-12-12
 
 ### Added

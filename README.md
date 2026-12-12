@@ -176,3 +176,18 @@ Pocket Fables follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.
 ## License
 
 Licensed under the [MIT License](LICENSE).
+
+---
+
+## Related repos
+
+<!-- related-repos:start -->
+This project is created from boilerplate `v1.0.1`.
+
+| Repository | What it is |
+| :--- | :--- |
+| [**WebApp Boilerplate**](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) | Reusable GitHub template for zero-build, offline-capable web apps (Python tooling, plain HTML/CSS/JS). |
+| [IA Leilões](https://github.com/LegendaryLionMan/ia-leiloes) | Portuguese real-estate auction dashboard with a map by municipality, search and filters, and a comparison with residential sale prices per m² (Leaflet + SQLite). |
+| [Grundkenntnistest Zürich](https://github.com/LegendaryLionMan/grundkenntnistest-zurich) | Print-ready card game with all 350 questions of the Zurich naturalisation knowledge test, plus an installable offline quiz app (GitHub Pages and a single HTML file). |
+| [Sonic Sounds](https://github.com/LegendaryLionMan/sonic-sounds) | Local-first music-album design and production studio: 3-pane workspace, persistent cassette header player, 6 themes and a MiniMax mmx pipeline (Quart + SQLite + plain JS). |
+<!-- related-repos:end -->
