@@ -43,4 +43,4 @@ Ask the owner before bumping (default `+1` patch). Sync the chosen version in:
   ```powershell
   gh release create vX.Y.Z dist/*.html --title "Pocket Fables vX.Y.Z" --notes-file <notes.md>
   ```
-- [ ] Confirm CI passes on `main` and update `project-status.json`.
+- [ ] Confirm CI and the **Publish storybooks (GitHub Pages)** workflow pass on `main`, open https://legendarylionman.github.io/pocket-fables/ on a phone, and update `project-status.json`.

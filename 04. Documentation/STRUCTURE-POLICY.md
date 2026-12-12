@@ -32,6 +32,7 @@ This policy keeps repositories organized when multiple humans, AI harnesses (Ant
 │   ├── copilot-instructions.md     # Thin pointer -> AGENTS.md (GitHub Copilot)
 │   ├── skills/<name>/SKILL.md      # Byte-identical mirror of .agents/skills/
 │   ├── workflows/ci.yml            # Automated CI (pytest + PT-PT audit + security_audit)
+│   ├── workflows/pages.yml         # Builds book.html + shelf and publishes to GitHub Pages from main
 │   ├── CONTRIBUTING.md             # Contributor setup & PR checks
 │   ├── PULL_REQUEST_TEMPLATE.md    # PR verification checklist
 │   └── ISSUE_TEMPLATE/             # Structured bug & feature templates

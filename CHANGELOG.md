@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `tests/test_project_hygiene.py`: root allowlist, required governance files, `project-status.json` schema, skill parity, version parity, no stale `docs/` links, transparent banner corners, clean security audit.
 - `tools/branding.json` drives the README banner texts, pills and version.
 - GitHub repository topics.
+- **GitHub Pages**: `.github/workflows/pages.yml` builds every `book.html` and the shelf from the committed story sources, checks they are self-contained, and publishes them to https://legendarylionman.github.io/pocket-fables/ on every push to `main` (pull requests build only).
+- README opens with **📖 Read online** (GitHub Pages) and **⬇ Download** (latest release's single-file HTML) buttons.
 
 ### Changed
 - `docs/` moved to `04. Documentation/`.
@@ -37,6 +39,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - An external `pause` (OS, headset) now also cancels a pending read-to-me page turn.
 - CI: `tests/test_story_e2e.py` is skipped via `pytest.importorskip` when Playwright isn't installed, instead of failing test collection.
 - README banner showed black wedges outside its rounded corners; it is now rendered with a transparent background (`omit_background`).
+- The golden light sweep over the illustrations showed hard-edged pale rectangles and ghosted outlines (an angled SVG gradient clipped by its own box, blended with `mix-blend-mode: screen` over the zooming image). It is now a soft horizontal band that fades to nothing at both edges, uses plain transparency, sweeps only across the page being read and rests off-image between sweeps.
 
 ## [v1.0.0] - 2026-12-09
 

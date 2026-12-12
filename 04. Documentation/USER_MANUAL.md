@@ -4,6 +4,7 @@
 
 Every Pocket Fables story compiles into a single self-contained HTML file (for example, `stories/2026-06-30_estrela-voou/book.html`).
 
+- **Read online**: Open https://legendarylionman.github.io/pocket-fables/ on any phone, tablet or computer and tap a story — nothing to download. The site is rebuilt from `main` on every push.
 - **Open anywhere**: Transfer the single `.html` file to an iPhone, Android phone, iPad, or Android tablet via AirDrop, email, WhatsApp, Files, or OneDrive and tap to open it in Safari or Chrome — **no internet connection or app install needed**.
 - **Two Reading Modes**:
   - **Lê-me / Read to me / Lies mir vor**: Tap **▶** on the bottom bar (or **🔊 Ouvir página** on any page) to hear the narrator read aloud with synchronized sentence highlighting and automatic page turns.

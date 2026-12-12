@@ -61,7 +61,7 @@ pocket-fables/
 ├── tools/                   # qa_capture.py, security_audit.py, render_branding.py + branding.json
 ├── qa_screenshots/          # Deterministic Playwright captures (phone, phone landscape, tablet, desktop)
 ├── .agents/skills/          # Agent skills (byte-identical mirror of .github/skills/)
-├── .github/                 # skills/, workflows/ci.yml, PR & issue templates, CONTRIBUTING.md, copilot-instructions.md
+├── .github/                 # skills/, workflows/ci.yml + pages.yml (GitHub Pages), PR & issue templates, CONTRIBUTING.md, copilot-instructions.md
 └── .tmp/ · dist/            # (gitignored) scratch, raw MiniMax dumps & exported builds
 ```
 

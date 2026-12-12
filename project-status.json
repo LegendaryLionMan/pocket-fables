@@ -12,6 +12,7 @@
   },
   "github": {
     "repository": "LegendaryLionMan/pocket-fables",
+    "homepage": "https://legendarylionman.github.io/pocket-fables/",
     "description": "Interactive, offline-capable multilingual children's storybook studio for mobile & tablets powered by MiniMax mmx (M4, H3-Image, H3 Video, Speech 2.8 HD)",
     "topics": [
       "storybook",

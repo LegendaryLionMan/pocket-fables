@@ -5,6 +5,15 @@
 <h1 align="center">📚 Pocket Fables</h1>
 
 <p align="center">
+  <a href="https://legendarylionman.github.io/pocket-fables/"><img src="https://img.shields.io/badge/%F0%9F%93%96%20Read%20online-open%20in%20your%20browser-6BCB77?style=for-the-badge" alt="Read online in your browser"></a>
+  <a href="https://github.com/LegendaryLionMan/pocket-fables/releases/latest/download/estrela-e-a-cidade-dos-comboios.html"><img src="https://img.shields.io/badge/%E2%AC%87%20Download-single%20HTML%20%C2%B7%2044%20MB-FFD93D?style=for-the-badge" alt="Download the storybook (single HTML file, 44 MB)"></a>
+</p>
+
+<p align="center">
+  <b>Read it right away:</b> <a href="https://legendarylionman.github.io/pocket-fables/">open the story shelf</a> on a phone, tablet or computer and tap <i>A Estrela e a Cidade dos Comboios</i> — narrated in Portuguese, English and German. To keep it offline or send it to someone, <a href="https://github.com/LegendaryLionMan/pocket-fables/releases/latest/download/estrela-e-a-cidade-dos-comboios.html">download the single HTML file</a> and open it in any browser.
+</p>
+
+<p align="center">
   An interactive, <strong>100% offline-capable children's storybook studio</strong> built for <strong>mobile phones and tablets</strong> — generating illustrated, narrated, multilingual (<code>PT-PT</code> / <code>EN</code> / <code>DE</code>) storybooks powered by <strong>MiniMax <code>mmx</code> (M4 · H3-Image · H3 Video · Speech 2.8 HD)</strong> and packaging each story into a single shareable HTML file that works anywhere with zero extra files.
 </p>
 
@@ -159,6 +168,7 @@ Pocket Fables follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.
 
 - Current release: **[`v1.0.0`](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.0.0)** — see [`CHANGELOG.md`](CHANGELOG.md) for full details.
 - Prebuilt autonomous HTML storybooks (ready to email or open offline on mobile/tablet) are attached directly to GitHub Releases.
+- Every push to `main` rebuilds the shelf and storybooks and publishes them to **[GitHub Pages](https://legendarylionman.github.io/pocket-fables/)** (`.github/workflows/pages.yml`).
 
 ## License
 
