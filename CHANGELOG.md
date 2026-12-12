@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- The release tool is now the shared WebApp Boilerplate version (`tools/auto_release.py`, `.github/workflows/auto-release.yml`, `tests/test_auto_release.py`), identical in every sibling repository; this repository's version fields, CHANGELOG format, checks and publish workflows are in `tools/release.json`. The CI version guard runs `tools/auto_release.py guard`.
+
 ## [v1.1.2] - 2026-12-12
 
 ### Fixed
