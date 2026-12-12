@@ -24,6 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The play button stayed in "playing" state when the OS, a headset or another app paused the audio; narration and the video montage could play at the same time.
 - Illustrations for pages 3+ now actually use `loading="lazy"` (documented but missing); the montage video choice is now deterministic (sorted).
 - Skip link and language group label now translate; smooth scrolling honours `prefers-reduced-motion`.
+- An external `pause` (OS, headset) now also cancels a pending read-to-me page turn.
+- CI: `tests/test_story_e2e.py` is skipped via `pytest.importorskip` when Playwright isn't installed, instead of failing test collection.
 
 ## [v1.0.0] - 2026-12-09
 

@@ -8,7 +8,10 @@ import threading
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import sync_playwright
+
+# Playwright is a dev-only dependency; CI runs `-m "not browser"` without it installed,
+# so skip this module cleanly instead of failing collection on the import.
+sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
 
 from pocket_fables.builder import build_shelf_index, build_story_book
 from pocket_fables.paths import STORIES_DIR

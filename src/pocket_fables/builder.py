@@ -1876,7 +1876,9 @@ BOOK_JS = r"""
       setPlayBtnState(true);
       if (videoFrame && !videoFrame.paused) videoFrame.pause();
     });
-    audio.addEventListener('pause', () => setPlayBtnState(false));
+    // Any external pause (OS, headset, another app) also cancels a pending read-to-me page turn.
+    // Browsers fire 'pause' before 'ended', so this never cancels the timer 'ended' arms next.
+    audio.addEventListener('pause', () => { setPlayBtnState(false); cancelAutoAdvance(); });
 
     audio.addEventListener('ended', () => {
       completedSet.add(cur);
