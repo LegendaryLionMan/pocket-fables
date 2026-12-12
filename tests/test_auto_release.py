@@ -76,7 +76,19 @@ def test_apply_version_updates_every_synced_field(tmp_path: Path):
     assert f'version = "{new}"' in (tmp_path / "pyproject.toml").read_text(encoding="utf-8")
     assert f'"version": "{new}"' in (tmp_path / "tools/branding.json").read_text(encoding="utf-8")
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
-    assert f"v{new}" in readme and f"v{old}" not in readme
+    assert f"releases/tag/v{new}" in readme and f"badge/release-v{new}-" in readme
+    assert f"releases/tag/v{old}" not in readme and f"badge/release-v{old}-" not in readme
+
+
+def test_readme_prose_examples_are_not_rewritten():
+    text = (
+        '<a href="https://x/releases/tag/v1.1.1"><img src="https://img.shields.io/badge/release-v1.1.1-FFD93D" alt="Release v1.1.1"></a>\n'
+        "- Current release: **[`v1.1.1`](https://x/releases/tag/v1.1.1)** and the [v1.1.1 Release](https://x)\n"
+        "- patch (`v1.1.1` → `v1.1.2`), minor (`v1.1.4` → `v1.2.0`); not v1.1.10\n"
+    )
+    out = auto_release._sub_version(text, "1.1.1", "1.1.2")
+    assert out.count("v1.1.2") == 7
+    assert "- patch (`v1.1.1` → `v1.1.2`), minor (`v1.1.4` → `v1.2.0`); not v1.1.10\n" in out
 
 
 def test_banner_does_not_embed_the_version():

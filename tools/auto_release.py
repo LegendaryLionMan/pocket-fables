@@ -66,8 +66,14 @@ def roll_changelog(text: str, version: str, date: str, prs: list[dict]) -> str:
     return text[:start] + "\n" + section + text[end:]
 
 
+# Only the README spots that name the *current* release (badge, links, "Current release"),
+# so prose examples such as "`v1.1.1` -> `v1.1.2`" are never rewritten.
+_README_CONTEXTS = (r"(?<=releases/tag/)", r"(?<=badge/release-)", r'(?<=alt="Release )', r"(?<=\[)", r"(?<=\[`)")
+
+
 def _sub_version(text: str, old: str, new: str) -> str:
-    return re.sub(rf"v{re.escape(old)}(?![0-9])", f"v{new}", text)
+    pattern = "|".join(f"{ctx}v{re.escape(old)}(?![0-9])" for ctx in _README_CONTEXTS)
+    return re.sub(pattern, f"v{new}", text)
 
 
 def apply_version(root: Path, old: str, new: str) -> list[Path]:

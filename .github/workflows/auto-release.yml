@@ -67,7 +67,8 @@ jobs:
           git add -A
           git commit -m "release: v$VERSION"
           git tag -a "v$VERSION" -m "Pocket Fables v$VERSION"
-          git push origin HEAD:main "v$VERSION"
+          # Atomic: main and the tag move together or not at all (main may have moved meanwhile).
+          git push --atomic origin HEAD:main "v$VERSION"
       - name: Publish the release and redeploy the site
         if: steps.plan.outputs.version != ''
         env:
