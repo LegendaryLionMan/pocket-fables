@@ -25,7 +25,13 @@ jobs:
           pip install -e .
           pip install pytest
       - name: Versions are bumped only by the release workflow
-        if: github.event_name == 'pull_request'
+        # Skipped only for the release workflow's own pull requests: opened by
+        # github-actions[bot] from release/vX.Y.Z. People and other harnesses cannot open
+        # pull requests as github-actions[bot], so for them the guard always runs.
+        if: >-
+          github.event_name == 'pull_request' &&
+          !(github.event.pull_request.user.login == 'github-actions[bot]' &&
+            startsWith(github.head_ref, 'release/v'))
         run: |
           # Any harness or person: write changes under [Unreleased] in CHANGELOG.md and leave
           # the version alone; .github/workflows/auto-release.yml bumps it after the merge.

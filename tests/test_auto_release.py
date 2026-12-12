@@ -121,7 +121,9 @@ def test_banner_does_not_embed_the_version():
 def test_workflows_enforce_the_rule_for_every_harness():
     ci = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert "\n  workflow_dispatch:\n" in ci  # started on release/vX.Y.Z by auto-release.yml
-    assert "- name: Versions are bumped only by the release workflow\n        if: github.event_name == 'pull_request'" in ci
+    assert "- name: Versions are bumped only by the release workflow" in ci
+    assert "github.event.pull_request.user.login == 'github-actions[bot]'" in ci  # only the bot's release PRs skip it
+    assert "startsWith(github.head_ref, 'release/v')" in ci
 
     release = (REPO_ROOT / ".github/workflows/auto-release.yml").read_text(encoding="utf-8")
     assert 'gh workflow run ci.yml --ref "$BRANCH"' in release

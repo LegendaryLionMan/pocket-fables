@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Fixed
+- CI's version guard no longer rejects the release workflow's own `release/vX.Y.Z` pull request (opened by `github-actions[bot]`); every other pull request is still rejected if it changes the version.
 - Release workflow: a retry force-updates its own `release/vX.Y.Z` branch instead of failing on the one an interrupted run left behind, and the tag goes on the release pull request's merge commit even if `main` moved meanwhile. "Allow GitHub Actions to create and approve pull requests" is now on in the repository settings (needed to open the release pull request).
 
 ### Added
