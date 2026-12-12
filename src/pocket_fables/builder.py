@@ -13,7 +13,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-from .paths import list_story_dirs
+from . import __version__
+from .paths import PACKAGE_DIR, list_story_dirs
 
 PAGE_PALETTES: list[dict[str, str]] = [
     {"bg": "#FFF3F7", "border": "#FF6B9D", "accent": "#FFD93D", "accent2": "#6BCB77", "ink": "#1A0A1A"},
@@ -195,6 +196,14 @@ def load_story_bundle(story_dir: Path) -> dict[str, Any]:
         "video_poster": video_poster_uri,
         "bubbles": bubbles,
     }
+
+
+def favicon_link_tag() -> str:
+    """Inline data-URI favicon (Estrela medallion) — keeps every page standalone."""
+    icon = PACKAGE_DIR / "pwa" / "favicon-64.png"
+    if not icon.is_file():
+        return ""
+    return f'<link rel="icon" type="image/png" sizes="64x64" href="{encode_data_uri(icon)}">'
 
 
 def _safe_json_for_script(obj: Any) -> str:
@@ -2278,6 +2287,8 @@ def render_book_html(bundle: dict[str, Any], *, shelf_href: str = "../index.html
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
 <title>{title}</title>
+{favicon_link_tag()}
+<!-- PWA-HEAD -->
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
@@ -2426,6 +2437,7 @@ def render_book_html(bundle: dict[str, Any], *, shelf_href: str = "../index.html
 
 <script>window.__STORY__ = {_safe_json_for_script(js_payload)};</script>
 <script>{BOOK_JS}</script>
+<!-- PWA-BODY -->
 </body>
 </html>
 """
@@ -2491,6 +2503,8 @@ def build_shelf_index(stories_root: Path, output_path: Path | None = None) -> Pa
   <meta name="theme-color" content="#FFD93D">
   <meta name="color-scheme" content="light">
   <title>Pocket Fables — Prateleira de Histórias</title>
+  {favicon_link_tag()}
+  <!-- PWA-HEAD -->
   <style>
     :root {{
       --ink: #1A0A1A;
@@ -2632,6 +2646,9 @@ def build_shelf_index(stories_root: Path, output_path: Path | None = None) -> Pa
       border-radius: 18px;
       font-weight: 800;
     }}
+    .version-note {{ text-align: center; margin-top: 14px; font-size: 0.85rem; font-weight: 700; }}
+    .version-note a {{ color: var(--ink); opacity: 0.7; text-decoration: none; display: inline-block; padding: 12px 8px; min-height: 44px; }}
+    .version-note a:hover, .version-note a:focus-visible {{ opacity: 1; text-decoration: underline; }}
   </style>
 </head>
 <body>
@@ -2645,7 +2662,9 @@ def build_shelf_index(stories_root: Path, output_path: Path | None = None) -> Pa
       {"".join(cards_html)}
     </section>
     <p class="footer-note">✨ Cada história funciona 100% offline num único ficheiro HTML partilhável ✨</p>
+    <p class="version-note"><a href="https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v{__version__}">Pocket Fables v{__version__}</a></p>
   </main>
+  <!-- PWA-BODY -->
 </body>
 </html>
 """

@@ -24,4 +24,5 @@ Before pushing a release to `origin`:
    ```powershell
    gh release create vX.Y.Z dist/*.html --title "Pocket Fables vX.Y.Z" --notes-file ...
    ```
-5. Follow the full checklist in `05. Go-Live/RELEASE.md`.
+5. Pushing the tag triggers `.github/workflows/release.yml`, which publishes the release automatically; only run `gh release create` by hand if that workflow cannot.
+6. Follow the full checklist in `05. Go-Live/RELEASE.md`.

@@ -39,8 +39,5 @@ Ask the owner before bumping (default `+1` patch). Sync the chosen version in:
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin main --follow-tags
   ```
-- [ ] Rebuild (`python -m pocket_fables.cli build-all`), copy each shareable `book.html` to `dist/` under a descriptive name, and publish the GitHub Release with them attached:
-  ```powershell
-  gh release create vX.Y.Z dist/*.html --title "Pocket Fables vX.Y.Z" --notes-file <notes.md>
-  ```
+- [ ] Pushing the tag runs `.github/workflows/release.yml`: it checks the tag matches the package version, takes the notes from the `## [vX.Y.Z]` CHANGELOG section, runs `python -m pocket_fables.cli export` and attaches every story (named by `meta.json` `download_name`). Confirm the release and its asset appear.
 - [ ] Confirm CI and the **Publish storybooks (GitHub Pages)** workflow pass on `main`, open https://legendarylionman.github.io/pocket-fables/ on a phone, and update `project-status.json`.

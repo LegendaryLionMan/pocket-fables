@@ -1,0 +1,64 @@
+name: Release
+
+# Pushing a tag vX.Y.Z publishes the GitHub Release: notes come from the matching
+# "## [vX.Y.Z]" section of CHANGELOG.md and every story is attached as a shareable
+# single HTML file (named by meta.json "download_name").
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install package
+        run: pip install -e .
+      - name: Check the tag matches the package version
+        run: |
+          pkg="$(python -c 'import pocket_fables; print(pocket_fables.__version__)')"
+          if [ "v$pkg" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package version v$pkg." >&2
+            exit 1
+          fi
+      - name: Read the notes from the CHANGELOG
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          {
+            echo "**Read online:** https://legendarylionman.github.io/pocket-fables/ (installable as an app)"
+            echo
+            awk -v v="$version" '
+              $0 ~ "^## \\[v" v "\\]" { flag = 1; next }
+              flag && /^## / { exit }
+              flag { print }
+            ' CHANGELOG.md
+          } > notes.md
+          if ! grep -q '^### ' notes.md; then
+            echo "No section '## [v$version]' found in CHANGELOG.md." >&2
+            exit 1
+          fi
+      - name: Build shareable storybooks
+        run: python -m pocket_fables.cli export --out release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; uploading assets only."
+            gh release upload "$GITHUB_REF_NAME" release/*.html --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" release/*.html \
+              --title "Pocket Fables $GITHUB_REF_NAME" \
+              --notes-file notes.md \
+              --repo "$GITHUB_REPOSITORY"
+          fi

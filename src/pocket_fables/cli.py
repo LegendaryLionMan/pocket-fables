@@ -11,7 +11,8 @@ from .audit import audit_narrative
 from .builder import build_shelf_index, build_story_book
 from .mmx import LATEST_MODELS, mmx_doctor
 from .narrate import synthesize_one
-from .paths import PROJECT_STATUS_PATH, STORIES_DIR, list_story_dirs
+from .paths import DIST_DIR, PROJECT_STATUS_PATH, STORIES_DIR, list_story_dirs
+from .site import build_site
 
 
 STAGE_NAMES = {
@@ -87,6 +88,43 @@ def cmd_build_all(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_build_site(args: argparse.Namespace) -> int:
+    if not list_story_dirs(STORIES_DIR):
+        print(f"No stories found in {STORIES_DIR}", file=sys.stderr)
+        return 1
+    out = build_site(Path(args.out), STORIES_DIR, rebuild=not args.no_rebuild)
+    files = sorted(p for p in out.rglob("*") if p.is_file())
+    total_mb = sum(p.stat().st_size for p in files) / (1024 * 1024)
+    for f in files:
+        print(f"  {f.relative_to(out).as_posix()}")
+    print(f"Built installable site in {out} ({len(files)} files, {total_mb:.2f} MB)")
+    return 0
+
+
+def download_name(story_dir: Path) -> str:
+    """File name for a story's shareable HTML (meta.json ``download_name`` or the folder name)."""
+    meta_path = story_dir / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
+    name = str(meta.get("download_name") or f"{story_dir.name}.html")
+    if "/" in name or "\\" in name or not name.endswith(".html"):
+        raise ValueError(f"Invalid download_name in {meta_path}: {name!r}")
+    return name
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    dirs = list_story_dirs(STORIES_DIR)
+    if not dirs:
+        print(f"No stories found in {STORIES_DIR}", file=sys.stderr)
+        return 1
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for sdir in dirs:
+        target = out_dir / download_name(sdir)
+        build_story_book(sdir, target)
+        print(f"Exported {target} ({target.stat().st_size / (1024 * 1024):.2f} MB)")
+    return 0
+
+
 def cmd_narrate(args: argparse.Namespace) -> int:
     res = synthesize_one(
         text=args.text,
@@ -134,6 +172,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_all = sub.add_parser("build-all", help="Build book.html for every story and regenerate stories/index.html")
     p_all.set_defaults(func=cmd_build_all)
+
+    p_site = sub.add_parser(
+        "build-site",
+        help="Build the installable GitHub Pages site (shelf + books + manifest, icons, service worker)",
+    )
+    p_site.add_argument("--out", default=str(DIST_DIR / "site"), help="Output folder (default: dist/site)")
+    p_site.add_argument("--no-rebuild", action="store_true", help="Reuse existing book.html / index.html")
+    p_site.set_defaults(func=cmd_build_site)
+
+    p_exp = sub.add_parser("export", help="Build every story as a shareable single HTML file named for download")
+    p_exp.add_argument("--out", default=str(DIST_DIR), help="Output folder (default: dist/)")
+    p_exp.set_defaults(func=cmd_export)
 
     p_nar = sub.add_parser("narrate", help="Synthesize narration via MiniMax Speech 2.8 HD (t2a_v2)")
     p_nar.add_argument("--text", required=True)
