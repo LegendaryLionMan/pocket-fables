@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Blocking Release Security Gate, Credentials Check & `.gitignore` Verification** (`tools/security_gate.py`, `.github/workflows/security-scan.yml`, `.github/workflows/release.yml`): blocks Critical/High findings on every release, checks credentials and mandatory `.gitignore` patterns, generates CycloneDX SBOM (`sbom-<tag>.cdx.json`) and `SECURITY-REPORT-<tag>.md`, and attaches SLSA provenance attestation (`actions/attest-build-provenance`).
+- **Opt-In Dependency Check** (`tools/deps_check.py`, `tools/deps-policy.json`, `.github/workflows/deps-check.yml`, `.github/workflows/dependency-review.yml`, `.github/dependabot.yml`): report-only weekly summary by default (`"auto_pr": false`, Dependabot `open-pull-requests-limit: 0`), plus hardened `.gitignore` and synced `security-and-deps` skill (boilerplate `v1.1.6`).
+
 ## [v1.1.3] - 2026-12-12
 
 ### Changed

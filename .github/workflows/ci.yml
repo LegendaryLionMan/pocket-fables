@@ -47,3 +47,5 @@ jobs:
         run: python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
       - name: Run security & path hygiene audit
         run: python tools/security_audit.py
+      - name: Run offline release security, credentials & .gitignore gate
+        run: python tools/security_gate.py --profile webapp --offline --fail-on high

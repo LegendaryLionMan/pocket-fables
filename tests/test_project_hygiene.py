@@ -20,6 +20,7 @@ ALLOWED_ROOT_FILES = {
     ".editorconfig",
     ".gitattributes",
     ".gitignore",
+    ".security-ignore.json",
     "AGENTS.md",
     "CHANGELOG.md",
     "CLAUDE.md",
@@ -61,6 +62,7 @@ EXPECTED_SKILLS = {
     "pocket-fables-mobile-ux",
     "pocket-fables-qa",
     "pocket-fables-story-pipeline",
+    "security-and-deps",
 }
 
 
@@ -83,10 +85,14 @@ def test_required_governance_and_harness_files_exist():
         ".github/PULL_REQUEST_TEMPLATE.md",
         ".github/ISSUE_TEMPLATE/bug_report.md",
         ".github/ISSUE_TEMPLATE/feature_request.md",
+        ".github/dependabot.yml",
         ".github/workflows/ci.yml",
+        ".github/workflows/dependency-review.yml",
+        ".github/workflows/deps-check.yml",
         ".github/workflows/pages.yml",
         ".github/workflows/release.yml",
         ".github/workflows/auto-release.yml",
+        ".github/workflows/security-scan.yml",
         "tools/auto_release.py",
         "tools/release.json",
         "src/pocket_fables/pwa/sw.js",
@@ -115,6 +121,9 @@ def test_required_governance_and_harness_files_exist():
         "tools/render_branding.py",
         "tools/qa_capture.py",
         "tools/security_audit.py",
+        "tools/security_gate.py",
+        "tools/deps_check.py",
+        "tools/deps-policy.json",
     ]
     for rel in required:
         assert (REPO_ROOT / rel).is_file(), f"Missing required file: {rel}"
