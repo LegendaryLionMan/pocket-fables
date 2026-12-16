@@ -91,8 +91,8 @@ def build_t2a_body(
 def cache_key(text: str, body: dict[str, Any]) -> str:
     """Compute a deterministic cache filename from text and non-text API params."""
     params = {k: v for k, v in body.items() if k != "text"}
-    p_hash = hashlib.md5(json.dumps(params, sort_keys=True).encode("utf-8")).hexdigest()[:12]
-    t_hash = hashlib.md5(text.encode("utf-8")).hexdigest()
+    p_hash = hashlib.md5(json.dumps(params, sort_keys=True).encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
+    t_hash = hashlib.md5(text.encode("utf-8"), usedforsecurity=False).hexdigest()
     voice_id = body.get("voice_setting", {}).get("voice_id", "voice")
     return f"{t_hash}_{voice_id}_{p_hash}.mp3"
 
