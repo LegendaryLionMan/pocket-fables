@@ -10,7 +10,7 @@
     { "label": "PT-PT · EN · DE", "tone": "mint" },
     { "label": "MIT · Installable app", "tone": "gold" }
   ],
-  "version": "1.1.4",
+  "version": "1.1.5",
   "device_badge": "★ ESTRELA · 10 PAGES",
   "status_right": "100% OFFLINE · 0 CDNS"
 }
