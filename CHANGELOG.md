@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v1.1.5] - 2026-12-16
+
+### Changed
+- fix(release): preserve release-storybooks artifact path in publish (#15)
+
 ## [v1.1.4] - 2026-12-16
 
 ### Added
