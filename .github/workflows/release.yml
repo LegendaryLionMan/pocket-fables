@@ -87,7 +87,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: release-storybooks
-          path: release
+          path: .
       - uses: actions/download-artifact@v8
         with:
           name: security-report
@@ -113,6 +113,6 @@ jobs:
           else
             gh release create "$TAG" release/*.html "release/SECURITY-REPORT-$TAG.md" "release/sbom-$TAG.cdx.json" \
               --title "Pocket Fables $TAG" \
-              --notes-file release/notes.md \
+              --notes-file notes.md \
               --repo "$GITHUB_REPOSITORY"
           fi
