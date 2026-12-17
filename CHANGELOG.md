@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- **Boilerplate Upgrade (`v1.1.6` → `v1.1.10`)**:
+  - Synced `tools/auto_release.py`, `tools/security_gate.py`, `tools/deps_check.py`, `.github/workflows/{auto-release,deps-check,release,security-scan}.yml`, and matching tests (adding CycloneDX SBOM provenance/validation, fail-closed `deps_check` guards, and tag-SHA binding across `verify`, `security-gate`, and `publish`).
+  - Added [`04. Documentation/WRITING-GUIDE.md`](04.%20Documentation/WRITING-GUIDE.md), [`VISUAL-GUIDE.md`](04.%20Documentation/VISUAL-GUIDE.md), [`GLOSSARY.md`](04.%20Documentation/GLOSSARY.md), `tools/check_documentation.py`, and `tests/test_documentation.py` wired into `.github/workflows/ci.yml`, plus Rule 8 in `04. Documentation/HARNESS-RULES.md`.
+
 ## [v1.1.5] - 2026-12-16
 
 ### Changed

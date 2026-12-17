@@ -10,6 +10,9 @@ Releases are automatic: every merged PR publishes a release — fewer than 5 PRs
 | Tag created | The same job starts `release.yml` on the tag (GitHub Release with the CHANGELOG notes + `estrela-e-a-cidade-dos-comboios.html`) and `pages.yml` (site with the new footer) |
 | Major release | Only with the owner's approval: **Actions → Release on merge → Run workflow → bump: major** |
 
+> [!WARNING]
+> Only the repository owner should create or enter `RELEASE_TOKEN` on GitHub. Never paste tokens into chats, issues, or tracked files.
+
 Several PRs merged while a release is running are picked up together by the next run (5 or more → minor). A run that finds no new PR does nothing.
 
 Use the checklist below for each PR before merging, and to check a release afterwards.
@@ -32,7 +35,18 @@ Use the checklist below for each PR before merging, and to check a release after
   ```
 - [ ] Visually inspect `04. Documentation/header-banner.png` and `qa_screenshots/*.png` if branding or UI changed.
 
-## 2. In the PR
+## 2. Release on Merge & In the PR
+
+```mermaid
+flowchart LR
+    PR["Merge feature PR to main"] --> Auto["auto-release.yml\nbump files & CHANGELOG"]
+    Auto --> RelPR["release/vX.Y.Z PR\nrequired CI checks"]
+    RelPR --> Tag["Tag vX.Y.Z on merge SHA"]
+    Tag --> Gate["release.yml\nverify + security-gate (SHA bound)"]
+    Gate --> Pub["Publish GitHub Release + Pages"]
+```
+
+Written flow: each merged PR triggers `auto-release.yml`, opens and verifies `release/vX.Y.Z`, tags the merge SHA, runs `release.yml` (`verify` + SHA-bound `security-gate` + `publish` storybooks, SBOM, and attestation), and deploys GitHub Pages.
 
 - [ ] Describe the change under `## [Unreleased]` in [`CHANGELOG.md`](../CHANGELOG.md) (the release moves it into the version section; with no notes the PR titles are used).
 - [ ] Do **not** change version numbers or push tags: the release workflow owns `pyproject.toml`, `__version__`, `tools/branding.json` `version` and the README badge.

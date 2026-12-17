@@ -1,49 +1,90 @@
 name: Release
 
-# Pushing a tag vX.Y.Z publishes the GitHub Release: notes come from the matching
-# "## [vX.Y.Z]" section of CHANGELOG.md and every story is attached as a shareable
-# single HTML file (named by meta.json "download_name").
-
 on:
-  push:
-    tags:
-      - "v*"
-  # Started by auto-release.yml on the new tag (tags pushed with GITHUB_TOKEN do not
-  # trigger workflows), or by hand: Run workflow -> "Use workflow from" a vX.Y.Z tag.
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag vX.Y.Z (leave empty when run on the tag itself)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      sha: ${{ steps.sha.outputs.sha }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-      - name: Install package
-        run: pip install -e .
-      - name: Check the tag matches the package version
+      - name: Resolve the release tag
         id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          case "$GITHUB_REF" in refs/tags/v*) ;; *) echo "Run this on a vX.Y.Z tag, not $GITHUB_REF." >&2; exit 1 ;; esac
-          pkg="$(python -c 'import pocket_fables; print(pocket_fables.__version__)')"
-          if [ "v$pkg" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match package version v$pkg." >&2
+          if [ -n "$INPUT_TAG" ]; then
+            if [ "$REF_TYPE" = "tag" ] && [ "$INPUT_TAG" != "$REF_NAME" ]; then
+              echo "::error::Tag input ($INPUT_TAG) differs from workflow ref ($REF_NAME)."
+              exit 1
+            fi
+            TAG="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            echo "::error::Run this workflow on a release tag, or give the tag input. A branch ($REF_NAME) is never released."
             exit 1
           fi
-          echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
-      - name: Run offline release security, credentials & .gitignore gate
-        run: python tools/security_gate.py --profile webapp --offline --fail-on high
-      - name: Read the notes from the CHANGELOG
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' is not a release tag (vMAJOR.MINOR.PATCH)."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+      - name: Pin the commit & reject mismatched branch dispatch
+        id: sha
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          EVENT_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          tag_sha="$(git rev-parse HEAD)"
+          if [ "$tag_sha" != "$EVENT_SHA" ]; then
+            echo "::error::Tag $TAG points to $tag_sha, but workflow was dispatched on $REF_NAME ($EVENT_SHA). Run on tag $TAG instead."
+            exit 1
+          fi
+          echo "sha=$tag_sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install package & pytest
+        run: |
+          pip install -e .
+          pip install pytest
+      - name: Check the version fields against the tag
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: python tools/auto_release.py check-tag "$TAG"
+      - name: Run offline security, credentials & .gitignore gate on tagged commit
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: python tools/security_gate.py --profile webapp --offline --fail-on high --release-version "$TAG" --commit "$SHA" --validate-sbom
+      - name: Test the tagged commit
+        run: pytest tests/ -q -m "not browser"
+      - name: Prepare release notes & export shareable storybooks
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          version="${TAG#v}"
           {
             echo "**Read online:** https://legendarylionman.github.io/pocket-fables/ (installable as an app)"
             echo
@@ -57,8 +98,7 @@ jobs:
             echo "No section '## [v$version]' found in CHANGELOG.md." >&2
             exit 1
           fi
-      - name: Build shareable storybooks
-        run: python -m pocket_fables.cli export --out release
+          python -m pocket_fables.cli export --out release
       - uses: actions/upload-artifact@v7
         with:
           name: release-storybooks
@@ -69,21 +109,31 @@ jobs:
           retention-days: 7
 
   security-gate:
-    needs: build
+    needs: verify
     uses: ./.github/workflows/security-scan.yml
     with:
+      version: ${{ needs.verify.outputs.tag }}
       profile: webapp
       fail_on: high
       upload_sbom: true
 
   publish:
-    needs: [build, security-gate]
+    needs: [verify, security-gate]
     runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
       attestations: write
     steps:
+      - name: Verify security-gate scanned the exact tag commit
+        env:
+          EXPECTED_SHA: ${{ needs.verify.outputs.sha }}
+          SCANNED_SHA: ${{ needs.security-gate.outputs.commit_sha }}
+        run: |
+          if [ "$SCANNED_SHA" != "$EXPECTED_SHA" ]; then
+            echo "::error::security-gate scanned $SCANNED_SHA instead of expected $EXPECTED_SHA."
+            exit 1
+          fi
       - uses: actions/download-artifact@v8
         with:
           name: release-storybooks
@@ -103,8 +153,14 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.build.outputs.tag }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          SHA: ${{ needs.verify.outputs.sha }}
         run: |
+          now="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
+          if [ "$now" != "$SHA" ]; then
+            echo "::error::$TAG moved from $SHA to $now while this run verified it; run the workflow again."
+            exit 1
+          fi
           cp release-security/SECURITY-REPORT.md "release/SECURITY-REPORT-$TAG.md"
           cp release-sbom/sbom.cdx.json "release/sbom-$TAG.cdx.json"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
@@ -114,5 +170,6 @@ jobs:
             gh release create "$TAG" release/*.html "release/SECURITY-REPORT-$TAG.md" "release/sbom-$TAG.cdx.json" \
               --title "Pocket Fables $TAG" \
               --notes-file notes.md \
+              --verify-tag \
               --repo "$GITHUB_REPOSITORY"
           fi

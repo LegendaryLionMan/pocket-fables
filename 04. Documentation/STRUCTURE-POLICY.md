@@ -25,7 +25,7 @@ This policy keeps repositories organized when multiple humans, AI harnesses (Ant
 ├── 01. Planning/                   # PLAN.md (milestones & decisions) & IDEAS.md
 ├── 02. Implementation/             # README.md (source map) & MODULES.md (core + optional mmx)
 ├── 03. Testing/                    # TESTING.md (evidence matrix) & BUG_REPORT.md (debug log)
-├── 04. Documentation/              # TECHNICAL.md, USER_MANUAL.md, STRUCTURE-POLICY.md, HARNESS-RULES.md, SKILLS.md, header-banner.png
+├── 04. Documentation/              # TECHNICAL.md, USER_MANUAL.md, WRITING-GUIDE.md, VISUAL-GUIDE.md, GLOSSARY.md (+ optional GLOSSARY-LOCAL.md), STRUCTURE-POLICY.md, HARNESS-RULES.md, SKILLS.md, header-banner.png
 ├── 05. Go-Live/                    # RELEASE.md (SemVer release & publishing checklist)
 │
 ├── .agents/skills/<name>/SKILL.md  # Auto-discovered by Antigravity (local & cloud)
@@ -42,7 +42,7 @@ This policy keeps repositories organized when multiple humans, AI harnesses (Ant
 │
 ├── src/pocket_fables/              # Production Python code (cli, builder reader, site PWA build, mmx, narrate, audit, paths, styles/, pwa/)
 ├── stories/                        # Canonical story sources (<date>_<slug>/narrative*.json, meta.json, media) + index.html shelf
-├── tools/                          # Repo automation (branding, qa_capture, security_audit)
+├── tools/                          # Repo automation (branding, qa_capture, check_documentation, security_audit, security_gate, deps_check, auto_release)
 ├── tests/                          # Automated pytest unit, hygiene & Playwright E2E suite
 ├── qa_screenshots/                 # Deterministic Playwright captures referenced in README.md
 ├── dist/                           # (gitignored) Optional exported builds
@@ -67,8 +67,8 @@ This policy keeps repositories organized when multiple humans, AI harnesses (Ant
 6. **Clean Multi-Agent Handoff**:
    - Before ending a turn or handing work to another model/harness:
      - Check `git status` — zero stray untracked clutter, `.log`, `.bak`, or `.tmp` files.
-     - Run `python -m pytest tests/ -q` and `python tools/security_audit.py`.
-     - Sync docs & `CHANGELOG.md` in the same commit cycle.
+     - Run `python -m pytest tests/ -q`, `python tools/check_documentation.py`, and `python tools/security_audit.py`.
+     - Sync docs, glossary terms, & `CHANGELOG.md` in the same commit cycle.
 
 ---
 
