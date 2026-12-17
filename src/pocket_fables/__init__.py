@@ -1,4 +1,4 @@
 """Pocket Fables — Multimodal kids' storybook generator & autonomous mobile/tablet reader."""
 
-__version__ = "1.1.5"
+__version__ = "1.1.6"
 __all__ = ["__version__"]
