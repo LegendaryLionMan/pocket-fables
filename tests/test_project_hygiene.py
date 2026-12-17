@@ -111,6 +111,9 @@ def test_required_governance_and_harness_files_exist():
         "03. Testing/BUG_REPORT.md",
         "04. Documentation/TECHNICAL.md",
         "04. Documentation/USER_MANUAL.md",
+        "04. Documentation/WRITING-GUIDE.md",
+        "04. Documentation/VISUAL-GUIDE.md",
+        "04. Documentation/GLOSSARY.md",
         "04. Documentation/STRUCTURE-POLICY.md",
         "04. Documentation/HARNESS-RULES.md",
         "04. Documentation/SKILLS.md",
@@ -124,6 +127,7 @@ def test_required_governance_and_harness_files_exist():
         "tools/security_gate.py",
         "tools/deps_check.py",
         "tools/deps-policy.json",
+        "tools/check_documentation.py",
     ]
     for rel in required:
         assert (REPO_ROOT / rel).is_file(), f"Missing required file: {rel}"

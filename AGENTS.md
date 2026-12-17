@@ -22,6 +22,8 @@ Pocket Fables is a **local-first, multimodal children's storybook studio** power
 4. **Windows Path, Process & Secret Safety**:
    - Never hardcode personal user paths (`C:\Users\<user>\...`); always resolve via `src/pocket_fables/paths.py`.
    - Never commit API keys, tokens, `.env*`, or user credentials. `mmx` reads auth from `~/.mmx/config.json` outside the repo, and `doctor` masks keys.
+5. **Clear Docs & Accessible Visuals (`TPL-007–009`)**:
+   - Follow [`04. Documentation/WRITING-GUIDE.md`](04.%20Documentation/WRITING-GUIDE.md), [`VISUAL-GUIDE.md`](04.%20Documentation/VISUAL-GUIDE.md), and [`GLOSSARY.md`](04.%20Documentation/GLOSSARY.md). Run `python tools/check_documentation.py` (blocking) plus `--advisory` (review tips) when editing docs or UI.
 
 ---
 
@@ -77,9 +79,11 @@ python -m pocket_fables.cli doctor                      # Verify mmx 1.0.31+, au
 python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
 python -m pocket_fables.cli build-all                   # Build autonomous book.html + stories/index.html
 python -m pocket_fables.cli build-site                  # Installable PWA site in dist/site (manifest, icons, service worker)
+python tools/check_documentation.py                     # Doc links, alt/SVG/Mermaid text equivalents
 python -m pytest tests/ -q                              # Unit + Playwright E2E checks
 python tools/qa_capture.py                              # Regenerate mobile, tablet & desktop QA screenshots
 python tools/security_audit.py                          # Secret & hardcoded-path scan
+python tools/security_gate.py --profile webapp --offline --fail-on high
 ```
 
 ### Automatic Documentation & Release Gates
