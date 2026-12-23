@@ -55,7 +55,7 @@ jobs:
       - run: rustup toolchain install stable --profile minimal
       - run: rustup target add wasm32-unknown-unknown --toolchain stable
       # The first Rust release needs a version chosen by the owner. Until then, merges
-      # publish nothing: run this workflow by hand and pick the bump (major for v2.0.0).
+      # create no release: run this workflow by hand and pick the bump (major for v2.0.0).
       - name: Wait for the owner's choice of the first Rust release
         id: migration
         env:

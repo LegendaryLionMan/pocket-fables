@@ -15,7 +15,7 @@ Releases are automatic: every merged PR publishes a release — fewer than 5 PRs
 
 Several PRs merged while a release is running are picked up together by the next run (5 or more → minor). A run that finds no new PR does nothing.
 
-The first Rust release is an exception. While `Cargo.toml` has version `1.1.6`, a merge publishes nothing. The owner runs *Release on merge* by hand and chooses the bump: `major` publishes `v2.0.0`. Releases are automatic again after that.
+The first Rust release is an exception. While `Cargo.toml` has version `1.1.6`, a merge creates no release. It still updates the site on GitHub Pages, as every merge does. The owner runs *Release on merge* by hand and chooses the bump: `major` publishes `v2.0.0`. Releases are automatic again after that.
 
 Use the checklist below for each PR before merging, and to check a release afterwards.
 
