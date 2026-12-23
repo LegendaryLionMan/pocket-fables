@@ -63,7 +63,7 @@ Gentle motion brings each page to life — the sky cross-fades between pages, cl
 - **Location:** [`stories/2026-06-30_estrela-voou/`](stories/2026-06-30_estrela-voou/)
 - **Languages:** European Portuguese (`PT-PT` audited, 0 PT-BR drift flags), English (`EN`), and German (`DE`) — full text + full per-page narration audio in all 3 languages
 - **Embedded Media:** 10 Pixar/Cartoon Network-style illustrations + cover portrait, 30 narration MP3s, 2 gentle background music tracks, and a 17-second animated Estrela video montage
-- **Autonomous Single-File Output:** Run `python -m pocket_fables.cli build-all` (or download the prebuilt HTML from the [v1.1.6 Release](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.1.6)) to get a **single standalone HTML file (~44 MB)** that opens directly in Safari, Chrome, Edge, or Firefox with **zero internet and zero extra files**.
+- **Autonomous Single-File Output:** Run `cargo run --release -- build-all` (or download the prebuilt HTML from the [v1.1.6 Release](https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v1.1.6)) to get a **single standalone HTML file (~44 MB)** that opens directly in Safari, Chrome, Edge, or Firefox with **zero internet and zero extra files**.
 
 ---
 
@@ -71,31 +71,31 @@ Gentle motion brings each page to life — the sky cross-fades between pages, cl
 
 ### Prerequisites
 
-- Python 3.11+
-- [MiniMax `mmx` CLI](https://www.npmjs.com/package/mmx-cli) (`1.0.31+`, authenticated via `mmx auth login`) for generating new stories, images, narration, or videos
-- Optional dev/QA tools: `pytest`, `playwright`, `Pillow`
+- [Rust](https://rustup.rs) stable with the WebAssembly target: `rustup target add wasm32-unknown-unknown`
+- Chrome, Chromium or Edge for the browser checks (`CHROME_BIN` selects another executable)
+- [MiniMax `mmx` CLI](https://www.npmjs.com/package/mmx-cli) (`1.0.31+`, authenticated via `mmx auth login`), only to generate new stories, images, narration, or videos
 
 ### Install, Build & Verify
 
 ```powershell
-# 1. Clone and install editable package (with dev QA tools)
+# 1. Clone the studio and add the WebAssembly target
 git clone https://github.com/LegendaryLionMan/pocket-fables.git
 cd pocket-fables
-pip install -e ".[dev]"
+rustup target add wasm32-unknown-unknown
 
 # 2. Check MiniMax mmx 1.0.31+ installation, auth, quota & pinned M4/H3 models
-python -m pocket_fables.cli doctor
+cargo run -- doctor
 
 # 3. Audit PT-PT vocabulary & text integrity (0 PT-BR drift / 0 CJK leaks)
-python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
+cargo run -- audit stories/2026-06-30_estrela-voou/narrative.json
 
 # 4. Build autonomous book.html for every story + stories/index.html shelf
-python -m pocket_fables.cli build-all
+cargo run -- build-all
 
-# 5. Run unit + Playwright E2E tests, QA captures, and security audit
-python -m pytest tests/ -q
-python tools/qa_capture.py
-python tools/security_audit.py
+# 5. Run the unit and contract tests, browser checks with captures, and security gate
+cargo test --workspace
+cargo run -- qa --capture qa_screenshots
+cargo run --bin security -- --offline
 ```
 
 ---
@@ -109,18 +109,19 @@ See [`AGENTS.md`](AGENTS.md), [`04. Documentation/TECHNICAL.md`](04.%20Documenta
 
 | Layer | Files | Purpose |
 | :--- | :--- | :--- |
-| **Multimodal Engine** | [`src/pocket_fables/mmx.py`](src/pocket_fables/mmx.py) | Unified `mmx 1.0.31+` wrapper pinned to `MiniMax-M4`, `MiniMax-H3-Image`, `MiniMax-H3`, `speech-2.8-hd`, `asr-1.0`, `MiniMax-VLM`, and `music-3.0` |
-| **Autonomous Builder** | [`src/pocket_fables/builder.py`](src/pocket_fables/builder.py) | Deduplicated base64 single-file HTML storybook & story shelf generator with mobile/tablet UX & Chrome Reading Mode |
-| **PT-PT Narration** | [`src/pocket_fables/narrate.py`](src/pocket_fables/narrate.py) | Direct MiniMax `t2a_v2` HTTPS client preserving `voice_modify.intensity=-1` and European Portuguese accent prefixing |
-| **PT-PT Lockdown** | [`src/pocket_fables/audit.py`](src/pocket_fables/audit.py) | Unicode-safe PT-BR drift & stray CJK character detector |
-| **CLI & Paths** | [`src/pocket_fables/cli.py`](src/pocket_fables/cli.py), [`paths.py`](src/pocket_fables/paths.py) | Portable path resolution + `status`, `doctor`, `models`, `audit`, `build`, `build-all`, `build-site`, `export`, `narrate` commands |
-| **QA & Security** | [`tools/qa_capture.py`](tools/qa_capture.py), [`tools/security_audit.py`](tools/security_audit.py) | Multi-viewport Playwright visual QA + secret/hardcoded-path scanner |
-| **Installable site (PWA)** | [`src/pocket_fables/site.py`](src/pocket_fables/site.py), [`src/pocket_fables/pwa/`](src/pocket_fables/pwa/) | `build-site` adds the web app manifest, Estrela app icons and an offline service worker to the GitHub Pages copy only |
-| **Branding** | [`tools/render_branding.py`](tools/render_branding.py), [`tools/branding.json`](tools/branding.json), [`tools/render_icons.py`](tools/render_icons.py) | Renders the transparent-corner `1120×360 @ 2x` README banner and the app icons |
+| **Multimodal Engine** | [`src/mmx.rs`](src/mmx.rs) | Unified `mmx 1.0.31+` wrapper pinned to `MiniMax-M4`, `MiniMax-H3-Image`, `MiniMax-H3`, `speech-2.8-hd`, `asr-1.0`, `MiniMax-VLM`, and `music-3.0` |
+| **Autonomous Builder** | [`src/builder.rs`](src/builder.rs) | Deduplicated base64 single-file HTML storybook & story shelf generator with mobile/tablet UX & Chrome Reading Mode |
+| **PT-PT Narration** | [`src/narrate.rs`](src/narrate.rs) | Direct MiniMax `t2a_v2` HTTPS client preserving `voice_modify.intensity=-1` and European Portuguese accent prefixing |
+| **PT-PT Lockdown** | [`src/audit.rs`](src/audit.rs) | Unicode-safe PT-BR drift & stray CJK character detector |
+| **CLI & Paths** | [`src/main.rs`](src/main.rs), [`src/paths.rs`](src/paths.rs) | Portable path resolution and every command (`cargo run -- --help`) |
+| **Interactive reader** | [`crates/reader-core/`](crates/reader-core/), [`crates/reader-wasm/`](crates/reader-wasm/), [`web/`](web/) | Reading logic in Rust, compiled to WebAssembly; HTML, CSS and a small JavaScript bridge to the browser |
+| **QA & Security** | [`src/qa.rs`](src/qa.rs), [`src/bin/security.rs`](src/bin/security.rs) | Browser checks at 10 screen sizes, offline and installed + secret, path and workflow scanner |
+| **Installable site (PWA)** | [`src/site.rs`](src/site.rs), [`web/sw.js`](web/sw.js), [`web/icons/`](web/icons/) | `build-site` adds the web app manifest, Estrela app icons and an offline service worker to the GitHub Pages copy only |
+| **Branding** | [`src/branding.rs`](src/branding.rs), [`tools/branding.json`](tools/branding.json) | Renders the transparent-corner `1120×360 @ 2x` README banner and the app icons |
 
 #### Repository Layout
 
-The repository follows the [`legendarylionman-webapp-boilerplate`](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) `00`–`05` lifecycle structure (lineage recorded in [`project-status.json`](project-status.json); run `python -m pocket_fables.cli status`):
+The repository follows the [`legendarylionman-webapp-boilerplate`](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) `00`–`05` lifecycle structure (lineage recorded in [`project-status.json`](project-status.json); run `cargo run -- status`):
 
 ```text
 pocket-fables/
@@ -130,7 +131,9 @@ pocket-fables/
 ├── 03. Testing/           # TESTING.md (evidence matrix), BUG_REPORT.md
 ├── 04. Documentation/     # TECHNICAL.md, USER_MANUAL.md, STRUCTURE-POLICY.md, HARNESS-RULES.md, SKILLS.md, header-banner.png
 ├── 05. Go-Live/           # RELEASE.md — release-on-merge rule & checklist
-├── src/pocket_fables/     # Python package (cli, builder, mmx, narrate, audit, paths, styles/)
+├── src/                   # Rust CLI and library (builder, mmx, narrate, audit, qa) + release & security tools
+├── crates/                # reader-core (reading logic) and reader-wasm (browser bindings)
+├── web/                   # Reader HTML, CSS, JavaScript bridge, service worker and icons
 ├── stories/               # Story sources + generated index.html shelf
 ├── tests/  tools/  qa_screenshots/
 ├── .agents/skills/        # Agent skills (byte-identical mirror of .github/skills/)
@@ -182,11 +185,11 @@ Licensed under the [MIT License](LICENSE).
 ## Related repos
 
 <!-- related-repos:start -->
-This project is created from boilerplate `v1.0.1`.
+This project is created from boilerplate `v1.0.1` and adopts parts of the Rust edition, `v2.0.0` ([comparison](02.%20Implementation/RUST-MIGRATION.md#boilerplate-adoption)).
 
 | Repository | What it is |
 | :--- | :--- |
-| [**WebApp Boilerplate**](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) | Reusable GitHub template for zero-build, offline-capable web apps (Python tooling, plain HTML/CSS/JS). |
+| [**WebApp Boilerplate**](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) | Reusable GitHub template for offline-capable web apps in Rust and WebAssembly. |
 | [IA Leilões](https://github.com/LegendaryLionMan/ia-leiloes) | Portuguese real-estate auction dashboard with a map by municipality, search and filters, and a comparison with residential sale prices per m² (Leaflet + SQLite). |
 | [Grundkenntnistest Zürich](https://github.com/LegendaryLionMan/grundkenntnistest-zurich) | Print-ready card game with all 350 questions of the Zurich naturalisation knowledge test, plus an installable offline quiz app (GitHub Pages and a single HTML file). |
 | [Sonic Sounds](https://github.com/LegendaryLionMan/sonic-sounds) | Local-first music-album design and production studio: 3-pane workspace, persistent cassette header player, 6 themes and a MiniMax mmx pipeline (Quart + SQLite + plain JS). |

@@ -5,7 +5,7 @@
 Every Pocket Fables story compiles into a single self-contained HTML file (for example, `stories/2026-06-30_estrela-voou/book.html`).
 
 - **Read online**: Open https://legendarylionman.github.io/pocket-fables/ on any phone, tablet or computer and tap a story — nothing to download. The site is rebuilt from `main` on every push.
-- **Install as an app**: On **Android**, open the site in Chrome and tap **Install app** (or **⋮ → Add to Home screen**). On **iPhone / iPad**, open it in Safari and tap **Share → Add to Home Screen**. Pocket Fables then opens full-screen from its Estrela icon. The shelf is saved at install time and each story is saved the first time you open it, so open every story once while online to read it later without internet (each story is about 44 MB).
+- **Install as an app**: On **Android**, open the site in Chrome and tap **Install app** (or **⋮ → Add to Home screen**). On **iPhone / iPad**, open it in Safari and tap **Share → Add to Home Screen**. Pocket Fables then opens full-screen from its Estrela icon. The shelf is saved at install time and each story is saved the first time you open it, so open every story once while online to read it later without internet (each story is about 44 MB). Stories you have opened stay saved when the app is updated.
 - **Open anywhere**: Transfer the single `.html` file to an iPhone, Android phone, iPad, or Android tablet via AirDrop, email, WhatsApp, Files, or OneDrive and tap to open it in Safari or Chrome — **no internet connection or app install needed**.
 - **Two Reading Modes**:
   - **Lê-me / Read to me / Lies mir vor**: Tap **▶** on the bottom bar (or **🔊 Ouvir página** on any page) to hear the narrator read aloud with synchronized sentence highlighting and automatic page turns.
@@ -25,10 +25,21 @@ Every Pocket Fables story compiles into a single self-contained HTML file (for e
 
 ## 2. Managing & Creating Stories
 
+### Prepare a Computer
+
+Install [Rust](https://rustup.rs) and run these commands once, inside the project folder:
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo install --path .
+```
+
+The second command adds `pocket-fables` to your computer, so you can write `pocket-fables build-all` instead of `cargo run -- build-all`.
+
 ### Check Your Setup
 
 ```powershell
-python -m pocket_fables.cli doctor
+cargo run -- doctor
 ```
 
 Verify that `mmx 1.0.31+` is installed, authenticated, and pinned to `MiniMax-M4`, `MiniMax-H3-Image`, `MiniMax-H3`, and `speech-2.8-hd`.
@@ -36,7 +47,7 @@ Verify that `mmx 1.0.31+` is installed, authenticated, and pinned to `MiniMax-M4
 ### Audit Portuguese (PT-PT) Text
 
 ```powershell
-python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
+cargo run -- audit stories/2026-06-30_estrela-voou/narrative.json
 ```
 
 Returns `"verdict": "PASS"` when 0 Brazilian-Portuguese drift terms and 0 stray CJK characters are present.
@@ -44,10 +55,18 @@ Returns `"verdict": "PASS"` when 0 Brazilian-Portuguese drift terms and 0 stray 
 ### Rebuild All Storybooks & Shelf
 
 ```powershell
-python -m pocket_fables.cli build-all
+cargo run -- build-all
 ```
 
 Generates fresh `book.html` files for every story under `stories/` and updates `stories/index.html`.
+
+### Preview
+
+```powershell
+cargo run -- serve
+```
+
+Open the address it shows. Only your own computer can reach it.
 
 ### Adding a New Story
 
@@ -58,4 +77,4 @@ Create a new folder under `stories/<YYYY-MM-DD_slug>/` with:
 - `audio/pt/p01.mp3`..`pNN.mp3` (plus optional `audio/en/`, `audio/de/`)
 - Optional `music/*.mp3` and `videos/*montage*.mp4` + `videos/*.gif`
 
-Then run `python -m pocket_fables.cli build-all` to package it into an autonomous shareable HTML book!
+Then run `cargo run -- build-all` to package it into an autonomous shareable HTML book!

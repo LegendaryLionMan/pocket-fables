@@ -17,7 +17,7 @@ Use this guide whenever you write or update user manuals, READMEs, release guide
 
 ## 2. Soft Readability Targets (`--advisory`)
 
-`python tools/check_documentation.py --advisory` flags dense prose for review without breaking CI:
+`cargo run -- docs-check --advisory` flags dense prose for review without breaking CI:
 
 | Element | Target | Purpose |
 | :--- | :--- | :--- |
@@ -31,15 +31,13 @@ Use this guide whenever you write or update user manuals, READMEs, release guide
 
 Always label commands in manuals and Quick Starts under explicit execution tiers so users never trigger side effects unintentionally:
 
-1. **Read-Only Local Checks** — `cli status`, `cli doctor`, `pytest`, `check_documentation.py`, `security_audit.py`, `install_harness_rules.py --dry-run`.
-2. **Local Build & Asset Generators** — `cli build`, `qa_capture.py`, `render_branding.py`, `render_icons.py`.
+1. **Read-Only Local Checks** — `status`, `doctor`, `cargo test`, `docs-check`, `security --offline`.
+2. **Local Build & Asset Generators** — `build-all`, `qa --capture`, `branding`, `icons`.
 3. **Local Loopback Preview Server (`127.0.0.1`)** — `cli serve --port 8765` (never `0.0.0.0`).
-4. **Live AI Calls, Global Config & Remote Admin** — `mmx` without `--dry-run`, `install_harness_rules.py` without `--dry-run`, GitHub `gh` mutations.
+4. **Live AI Calls, Global Config & Remote Admin** — `narrate`, `mmx` without `--dry-run`, GitHub `gh` mutations.
 
 ---
 
 ## 4. Warnings Before Side-Effecting Actions
 
 - **Live MiniMax calls (`mmx`)**: Run `--dry-run` first; live requests spend API credits and write media outputs.
-- **Global harness sync (`install_harness_rules.py`)**: Run `--dry-run` first to review exact targets before writing outside the repository.
-- **Repository bootstrap (`tools/bootstrap.py`)**: Runs once per copy; run `--dry-run` first to validate the package slug and preview rewrites.
