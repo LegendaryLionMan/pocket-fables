@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFD93D">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>{{TITLE}}</title>
+{{FAVICON}}
+<!-- PWA-HEAD -->
+<meta name="description" content="{{DESCRIPTION}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:type" content="book">
+<meta property="og:locale" content="pt_PT">
+<style>{{CSS}}</style>
+<script>if ('IntersectionObserver' in window) document.documentElement.classList.add('reveal-on');</script>
+</head>
+<body class="page-bg-1">
+<a href="#main" class="skip-link" data-i18n="skip">Saltar para a história</a>
+
+<div class="sky-bg" aria-hidden="true"></div>
+<div class="cloud-puffs visible" id="cloud-puffs" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="starfield" id="starfield" aria-hidden="true"></div>
+<div class="cloud-sweep" id="cloud-sweep" aria-hidden="true"></div>
+
+<aside class="side-rail" id="side-rail" data-i18n-aria="rail_label" aria-label="Seletor rápido de página">
+  <div class="side-rail__buttons">
+    {{RAIL}}
+  </div>
+</aside>
+
+<div class="stage">
+  <header class="cover" id="cover" role="banner">
+    <div class="cover-sparkles" aria-hidden="true"></div>
+    <div class="cover-top-row">
+      <a class="shelf-pill" href="{{SHELF_HREF}}" data-i18n="back">↩ Prateleira</a>
+      <span class="age-pill"><span data-i18n="age_prefix">Idades</span>&nbsp;{{AGE_BAND}}</span>
+    </div>
+
+    <div class="cover-logo-wrap">
+      <div class="cover-flame" aria-hidden="true">
+        <svg viewBox="0 0 240 165" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pfFlameOuter" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#FF3B00"/>
+              <stop offset="45%" stop-color="#FF7A00"/>
+              <stop offset="85%" stop-color="#FFD93D"/>
+              <stop offset="100%" stop-color="#FFF6B3" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="pfFlameMid" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#FFFDF0"/>
+              <stop offset="35%" stop-color="#FFE652"/>
+              <stop offset="80%" stop-color="#FF8C00"/>
+              <stop offset="100%" stop-color="#FF4500" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path class="flame-outer" d="M 18 86 C 54 44, 118 18, 224 44 C 194 62, 186 70, 232 84 C 186 98, 198 110, 218 128 C 122 146, 56 126, 18 86 Z" fill="url(#pfFlameOuter)" stroke="#B82900" stroke-width="3" stroke-linejoin="round"/>
+          <path class="flame-mid" d="M 24 86 C 56 58, 114 44, 188 64 C 166 76, 166 92, 188 106 C 114 124, 56 112, 24 86 Z" fill="url(#pfFlameMid)"/>
+          <ellipse cx="64" cy="86" rx="34" ry="16" fill="#FFFFFF" opacity="0.92"/>
+          <g class="flame-sparks">
+            <circle cx="152" cy="40" r="5" fill="#FFF7B0"/>
+            <circle cx="190" cy="54" r="4" fill="#FFD93D"/>
+            <circle cx="176" cy="118" r="5" fill="#FF9F5B"/>
+            <circle cx="212" cy="92" r="3.5" fill="#FFFFFF"/>
+          </g>
+        </svg>
+      </div>
+      <button id="cover-logo-btn" class="cover-logo-btn" type="button" aria-label="Estrela — tocar para soltar fogo mágico">
+        <img src="{{LOGO}}" alt="Estrela — capa">
+      </button>
+    </div>
+
+    <div class="tap-fire-hint" data-i18n="tap_fire">🔥 Toca na Estrela!</div>
+    <h1 id="title">{{TITLE}}</h1>
+    <p class="subtitle" id="subtitle">{{SUBTITLE}}</p>
+
+    <div class="cover-toggles">
+      <div class="mode-toggle" role="group" data-i18n-aria="mode_group" aria-label="Modo de leitura">
+        <button class="mode-btn active" type="button" data-mode="read-to-me" data-i18n="read_to_me" aria-pressed="true">Lê-me</button>
+        <button class="mode-btn" type="button" data-mode="let-me-read" data-i18n="let_me_read" aria-pressed="false">Eu leio</button>
+      </div>
+      <div class="lang-toggle" role="group" data-i18n-aria="lang_group" aria-label="Idioma">
+        {{LANGUAGES}}
+      </div>
+    </div>
+  </header>
+
+  <main id="main" aria-labelledby="title">
+    {{PAGES}}
+    {{VIDEO}}
+
+    <section class="end-card" id="reward" aria-labelledby="end-heading">
+      <div class="end-card__badge" data-i18n="end_badge">★ MISSÃO CUMPRIDA ★</div>
+      <h2 id="end-heading" data-i18n="finish_title">Acabaste a história!</h2>
+      <p data-i18n="finish_text">Parabéns, pequeno explorador! Arrasta a estrela dourada ou lê a aventura outra vez.</p>
+      <div class="sticker-wrap">
+        <div class="sticker" id="sticker" role="img" aria-label="Medalha da Estrela" title="Arrasta a estrela!">
+          <div class="sticker-float">
+          <svg viewBox="0 0 200 200" width="168" height="168" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="pfMedalGold" cx="45%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#FFF9C4"/>
+                <stop offset="55%" stop-color="#FFD93D"/>
+                <stop offset="100%" stop-color="#F59E0B"/>
+              </radialGradient>
+            </defs>
+            <polygon points="100,10 124,66 186,70 138,110 154,172 100,138 46,172 62,110 14,70 76,66"
+                     fill="url(#pfMedalGold)" stroke="#1A0A1A" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="100" cy="102" r="36" fill="#8CD4F8" stroke="#1A0A1A" stroke-width="4"/>
+            <polygon points="84,72 78,54 94,68" fill="#FFD93D" stroke="#1A0A1A" stroke-width="3"/>
+            <polygon points="100,66 100,48 110,66" fill="#FFD93D" stroke="#1A0A1A" stroke-width="3"/>
+            <polygon points="116,72 122,54 106,68" fill="#FFD93D" stroke="#1A0A1A" stroke-width="3"/>
+            <circle cx="88" cy="98" r="5" fill="#1A0A1A"/>
+            <circle cx="112" cy="98" r="5" fill="#1A0A1A"/>
+            <circle cx="86" cy="96" r="2" fill="#FFF"/>
+            <circle cx="110" cy="96" r="2" fill="#FFF"/>
+            <path d="M 88 112 Q 100 122 112 112" stroke="#1A0A1A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>
+          </div>
+        </div>
+      </div>
+      <div class="end-card__actions">
+        <button id="read-again" class="cta-btn cta-btn--primary" type="button" data-i18n="read_again">▶ Ler de novo</button>
+        <button id="celebrate-btn" class="cta-btn" type="button" data-i18n="celebrate">🎉 Celebrar!</button>
+        <a href="{{SHELF_HREF}}" class="cta-btn" data-i18n="back_full">↩ Voltar à prateleira</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<aside class="bottom-bar" role="region" data-i18n-aria="player_region" aria-label="Controlo de narração">
+  <div class="bottom-bar__inner">
+    <div class="pn" role="group" data-i18n-aria="nav_group" aria-label="Navegação entre páginas">
+      <button id="prev-btn" type="button" data-i18n-aria="prev" aria-label="Página anterior" disabled>◀</button>
+      <button id="next-btn" type="button" data-i18n-aria="next" aria-label="Próxima página">▶</button>
+    </div>
+    <div class="audio-bar">
+      <button id="play-btn" class="play-btn" type="button" data-state="paused" data-i18n-aria="play_label" aria-label="Tocar ou pausar narração">▶</button>
+      <div class="progress" id="progress-wrap" role="slider" tabindex="0" data-i18n-aria="progress_label" aria-label="Progresso da narração" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00 / 0:00">
+        <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+      </div>
+      <span class="time-readout" id="time-readout" aria-live="off">0:00 / 0:00</span>
+    </div>
+    <button id="music-btn" class="music-btn" type="button" aria-pressed="false" data-i18n-aria="music_aria" aria-label="Ativar ou desativar música de fundo">
+      <span class="music-icon" aria-hidden="true">🎵</span>
+      <span class="music-label">Música</span>
+    </button>
+  </div>
+</aside>
+
+<audio id="narration" preload="metadata"></audio>
+<audio id="music" preload="none"></audio>
+
+<script>window.__STORY__ = {{STORY_JSON}};</script>
+<script>{{READER_JS}}</script>
+<!-- PWA-BODY -->
+</body>
+</html>

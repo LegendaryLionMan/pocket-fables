@@ -25,5 +25,5 @@ Pocket Fables is a **local-first children's storybook generator** producing stat
 Run the built-in secret and path scanner before every commit:
 
 ```powershell
-python tools/security_audit.py
+cargo run --bin security -- --offline
 ```

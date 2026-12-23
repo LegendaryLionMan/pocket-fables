@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFD93D">
+  <meta name="color-scheme" content="light">
+  <title>Pocket Fables — Prateleira de Histórias</title>
+  {{FAVICON}}
+  <!-- PWA-HEAD -->
+  <style>
+    :root {
+      --ink: #1A0A1A;
+      --gold: #FFD93D;
+      --font-display: ui-rounded, "SF Pro Rounded", "Nunito", "Fredoka", "Segoe UI", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-display);
+      background: linear-gradient(135deg, #FFD93D 0%, #FFAE6D 50%, #FF78A8 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: clamp(20px, 4vw, 44px) clamp(14px, 3vw, 28px);
+      padding-left: max(clamp(14px, 3vw, 28px), env(safe-area-inset-left, 0px));
+      padding-right: max(clamp(14px, 3vw, 28px), env(safe-area-inset-right, 0px));
+      padding-bottom: calc(clamp(20px, 4vw, 44px) + env(safe-area-inset-bottom, 0px));
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    .hero { text-align: center; margin-bottom: 32px; }
+    .brand-pill {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(2rem, 5.5vw, 3.2rem);
+      font-weight: 900;
+      text-shadow: 0 3px 0 #FFF, 0 5px 0 rgba(26,10,26,0.18);
+      margin-bottom: 8px;
+    }
+    .subtitle { font-size: clamp(1rem, 2.5vw, 1.25rem); font-weight: 700; opacity: 0.9; }
+    .stories {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+    }
+    .story-card {
+      width: min(100%, 360px);
+      background: #FFF;
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--ink);
+      box-shadow: 0 8px 0 var(--ink), 0 16px 32px rgba(0,0,0,0.16);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .story-card { animation: shelfIn 0.6s cubic-bezier(0.2, 1.25, 0.4, 1) backwards; }
+    .story-card:nth-child(2) { animation-delay: 0.08s; }
+    .story-card:nth-child(3) { animation-delay: 0.16s; }
+    .story-card:nth-child(n+4) { animation-delay: 0.24s; }
+    .story-card:focus-visible {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 0 var(--ink), 0 20px 38px rgba(0,0,0,0.2);
+      outline: 4px solid #4D96FF;
+      outline-offset: 4px;
+    }
+    @media (hover: hover) {
+      .story-card:hover {
+        transform: translateY(-4px) rotate(-0.6deg);
+        box-shadow: 0 12px 0 var(--ink), 0 20px 38px rgba(0,0,0,0.2);
+      }
+      .story-card:hover .story-thumb { transform: rotate(-6deg) scale(1.04); }
+    }
+    .story-card:active { transform: translateY(2px); box-shadow: 0 4px 0 var(--ink); }
+    @keyframes shelfIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.96); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    .story-thumb-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: radial-gradient(circle, #FFFDF0 0%, #FFEAA7 100%);
+      border-bottom: 3.5px solid var(--ink);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .story-thumb {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 4px solid var(--ink);
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 4px 0 rgba(26,10,26,0.2);
+      transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    .story-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--ink);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .story-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .story-title { font-size: 1.38rem; font-weight: 900; line-height: 1.2; }
+    .story-meta { font-size: 0.95rem; font-weight: 700; color: #554257; }
+    .story-cta {
+      margin-top: auto;
+      align-self: flex-start;
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 900;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-note {
+      text-align: center;
+      margin-top: 34px;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.65);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      font-weight: 800;
+    }
+    .version-note { text-align: center; margin-top: 14px; font-size: 0.85rem; font-weight: 700; }
+    .version-note a { color: var(--ink); opacity: 0.7; text-decoration: none; display: inline-block; padding: 12px 8px; min-height: 44px; }
+    .version-note a:hover, .version-note a:focus-visible { opacity: 1; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="brand-pill">POCKET FABLES</div>
+      <h1>📚 Prateleira de Histórias</h1>
+      <p class="subtitle">Escolhe uma história para começar a leitura no telemóvel ou tablet</p>
+    </header>
+    <section class="stories" aria-label="Histórias disponíveis">
+      {{STORIES}}
+    </section>
+    <p class="footer-note">✨ Cada história funciona 100% offline num único ficheiro HTML partilhável ✨</p>
+    <p class="version-note"><a href="https://github.com/LegendaryLionMan/pocket-fables/releases/tag/v{{VERSION}}">Pocket Fables v{{VERSION}}</a></p>
+  </main>
+  <!-- PWA-BODY -->
+</body>
+</html>

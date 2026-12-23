@@ -2,13 +2,13 @@
   "branch": "main",
   "tag_prefix": "v",
   "version_file": {
-    "path": "src/pocket_fables/__init__.py",
-    "pattern": "__version__ = \"{version}\""
+    "path": "Cargo.toml",
+    "pattern": "name = \"pocket-fables\"\nversion = \"{version}\""
   },
   "files": [
     {
-      "path": "pyproject.toml",
-      "pattern": "version = \"{version}\""
+      "path": "Cargo.lock",
+      "pattern": "name = \"pocket-fables\"\nversion = \"{version}\""
     },
     {
       "path": "tools/branding.json",
@@ -44,11 +44,11 @@
     "unreleased": "## [Unreleased]",
     "heading": "## [v{version}] - {date}"
   },
-  "setup": "pip install -e . pytest",
+  "setup": "",
   "after_bump": [
-    "python -c \"from pocket_fables.builder import build_shelf_index; from pocket_fables.paths import STORIES_DIR; build_shelf_index(STORIES_DIR)\""
+    "cargo run --quiet --locked -- build-shelf"
   ],
-  "verify": "python -m pytest tests/test_project_hygiene.py tests/test_auto_release.py -q -m 'not browser'",
+  "verify": "cargo run --quiet --locked --bin release -- check-current",
   "check_workflows": [
     "ci.yml",
     "pages.yml"

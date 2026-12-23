@@ -19,7 +19,7 @@ Describe the unexpected behavior clearly.
 - Story (folder name) and language (PT / EN / DE):
 - Device, OS & browser (e.g. iPhone 15 · iOS 18 · Safari):
 - Viewport and orientation (if layout issue):
-- OS, Python & `mmx` version (if pipeline issue):
+- OS, `rustc` & `mmx` version (if pipeline issue):
 
 ## Logs / Screenshots
 
