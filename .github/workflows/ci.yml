@@ -12,45 +12,68 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Required by the branch protection: keep this name.
   test-and-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          python-version: "3.14"
-      - name: Install package & pytest
-        run: |
-          pip install -e .
-          pip install pytest
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
       - name: Versions are bumped only by the release workflow
-        # Skipped only for the release workflow's own pull requests: opened by
-        # github-actions[bot] from release/vX.Y.Z. People and other harnesses cannot open
-        # pull requests as github-actions[bot], so for them the guard always runs.
-        if: >-
-          github.event_name == 'pull_request' &&
-          !(github.event.pull_request.user.login == 'github-actions[bot]' &&
-            startsWith(github.head_ref, 'release/v'))
+        # Release pull requests pass because of their branch, title, origin and version.
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          # Any harness or person: write changes under [Unreleased] in CHANGELOG.md and leave
-          # the version alone; .github/workflows/auto-release.yml bumps it after the merge.
-          git fetch -q --depth=1 origin "$GITHUB_BASE_REF"
-          python tools/auto_release.py guard --base FETCH_HEAD
+          git fetch -q --depth=1 origin "$BASE"
+          cargo run --locked --bin release -- guard --base "$BASE"
+      - name: Check format and lints, native and WebAssembly
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo clippy --locked -p reader-wasm --target wasm32-unknown-unknown -- -D warnings
+      - name: Run the unit, contract and project tests
+        run: cargo test --locked --workspace
       - name: Show lifecycle status & pinned models
         run: |
-          python -m pocket_fables.cli status
-          python -m pocket_fables.cli models
-      - name: Run unit & project hygiene tests
-        run: pytest tests/ -q -m "not browser"
+          cargo run --locked -- status
+          cargo run --locked -- models
       - name: Run documentation checks (blocking + advisory summary)
-        shell: bash
         run: |
-          python tools/check_documentation.py
-          python tools/check_documentation.py --advisory >> "$GITHUB_STEP_SUMMARY"
+          cargo run --locked -- docs-check
+          cargo run --locked -- docs-check --advisory >> "$GITHUB_STEP_SUMMARY"
       - name: Audit PT-PT narratives
-        run: python -m pocket_fables.cli audit stories/2026-06-30_estrela-voou/narrative.json
-      - name: Run security & path hygiene audit
-        run: python tools/security_audit.py
-      - name: Run offline release security, credentials & .gitignore gate
-        run: python tools/security_gate.py --profile webapp --offline --fail-on high
+        run: |
+          for narrative in stories/*/narrative.json; do
+            cargo run --locked -- audit "$narrative"
+          done
+      - name: Build the books and check that the committed shelf is current
+        run: |
+          cargo run --locked -- build-all
+          git diff --exit-code -- stories
+      - name: Test the books, shelf and installable site in Chrome
+        run: cargo run --locked -- qa
+      - name: Run the offline security, credentials & .gitignore gate
+        run: |
+          cargo run --locked --bin security -- --profile webapp --offline --fail-on high
+          cargo run --locked --bin deps-check -- --offline --markdown
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - run: cargo test --locked --workspace
+      - run: cargo run --locked -- build-all
+      - run: git diff --exit-code -- stories
+      - run: cargo run --locked -- qa
