@@ -1,0 +1,13 @@
+[package]
+name = "reader-wasm"
+version = "0.0.0"
+description = "WebAssembly bindings between the Pocket Fables reader and the browser."
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+reader-core = { path = "../reader-core" }
