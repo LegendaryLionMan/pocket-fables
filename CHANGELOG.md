@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v2.0.0] - 2026-12-23
+
 ### Changed
 - **Rust and WebAssembly edition**: the command line, reader, browser checks, documentation checks, release tools and security gate are now Rust. Stories, commands, file names, formats and the design stay the same. The project no longer needs Python. See [`RUST-MIGRATION.md`](02.%20Implementation/RUST-MIGRATION.md) for the parity table, equivalent commands and measurements.
 - Commands now run with `cargo run -- <command>`, or `pocket-fables <command>` after `cargo install --path .`. Development needs Rust stable with the `wasm32-unknown-unknown` target.
@@ -24,6 +26,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Removed
 - The Python package `pocket_fables`, its tools and `pyproject.toml`. They remain available in tag `v1.1.6`.
+
+### Pull requests
+- feat!: move the studio and the reader to Rust and WebAssembly (#21)
 
 ## [v1.1.6] - 2026-12-17
 
