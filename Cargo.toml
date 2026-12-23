@@ -4,7 +4,7 @@ resolver = "3"
 
 [package]
 name = "pocket-fables"
-version = "1.1.6"
+version = "2.0.0"
 description = "Offline-capable multilingual children's storybook studio that packs each story into one HTML file."
 default-run = "pocket-fables"
 edition = "2024"
